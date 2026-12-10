@@ -59,8 +59,26 @@ subgroup, and χ(x+y) = χ(x)χ(y) for all x, y in V. Then ∫_M χ dν is ν(M)
 infinite) if χ = 1 on M, and 0 otherwise. -/
 lemma setIntegral_char (ho : @IsOpen V _ M) {χ : V → ℂ} (h : ∀ x y, χ (x + y) = χ x * χ y) :
     ∫ x in M, χ x ∂ν = ite (∀ x ∈ M, χ x = 1) ↑(ν.real M) 0 := by
-  split; simp [setIntegral_congr_fun ho.measurableSet ‹_›]; by_contra
-  simp_all [← mul_eq_right₀ this, ← integral_const_mul, ← h, setIntegral_add_mem]
+  split
+  · simp [Set.univ_inter, setIntegral_congr_fun ho.measurableSet ‹_›]
+  · obtain ⟨m, hm, hmne⟩ : ∃ m, m ∈ M ∧ χ m ≠ 1 := by
+      by_contra hExists
+      have hall : ∀ x ∈ M, χ x = 1 := by
+        intro x hx
+        by_contra hxne
+        exact hExists ⟨x, hx, hxne⟩
+      exact ‹¬∀ x ∈ M, χ x = 1› hall
+    let I := ∫ x in M, χ x ∂ν
+    by_contra hI
+    have hIeq : χ m * I = I := by
+      calc
+        χ m * I = ∫ x in M, χ m * χ x ∂ν := by rw [integral_const_mul]
+        _ = ∫ x in M, χ (m + x) ∂ν := by
+          congr 1
+          ext x
+          rw [h]
+        _ = I := setIntegral_add_mem χ hm
+    exact hmne ((mul_eq_right₀ hI).1 hIeq)
 
 lemma setIntegral_eq_finsum [IsFiniteMeasureOnCompacts ν] [CompleteSpace X] [T2Space V] (hc :
     @IsCompact V _ M) (hL : @IsOpen V _ L) {F : V → X} (hF : ∀ x y : M, -x.1 + y ∈ L → F y = F x) :

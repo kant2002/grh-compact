@@ -18,8 +18,11 @@ variable {n R A B Z G} [Fintype n] [Group Z] [MeasurableSpace Z] [MeasurableMul 
 
 @[to_additive] lemma measure_le_of_div_mem {ζ} [IsMulRightInvariant ζ] {E K :
   Set Z} (h : ∀ y ∈ E, ∃ g,
-  ∀ z ∈ E, z / g ∈ K) : ζ E ≤ ζ K := E.eq_empty_or_nonempty.elim (by aesop) (·.elim h |>.elim
-  fun _ ↦ ((measurePreserving_div_right ..).measure_preimage_le _).trans' ∘ ζ.mono)
+  ∀ z ∈ E, z / g ∈ K) : ζ E ≤ ζ K := by
+  rcases E.eq_empty_or_nonempty with rfl | ⟨y, hy⟩
+  · simp
+  obtain ⟨g, hg⟩ := h y hy
+  exact ((measurePreserving_div_right ζ g).measure_preimage_le K).trans' (ζ.mono fun z hz ↦ hg z hz)
 
 /-- For μ bi-invariant on Z, η left invariant on G, π: Z → G a measurable homomorphism, O ⊂ Z
 measurable, each h having a preimage that preserves O on both sides: η(K)·π_*(μ|O) = μ(π⁻¹K ∩ O)·η⁻,
@@ -107,5 +110,6 @@ lemma distribHaarChar_GL_eq_det (val : IsValuationPair O) (g : GL n R) :
   simpa [Units.ext (v := _ * diagGL d * _) e, genIndex_det_eq_one ho,
     ← genIndex_eq_inv_distribHaarChar, addHaarMeasure_self,
     real_def, ← distribHaarChar_mul, *] using fun C ↦ congr((Measure.pi fun _ ↦ addHaarMeasure
-    C).real $((image_congr' (f := (diagGL d • ·)) (funext <| Matrix.mulVec_diagonal _ ·)).trans
+    C).real $((image_congr' (f := (diagGL d • ·)) (g := Pi.map (d · • ·)) rfl
+          fun x ↦ funext fun i ↦ by simp [Units.smul_def]).trans
     (piMap_image_univ_pi (d · • ·) (@const (Set R) n C))))

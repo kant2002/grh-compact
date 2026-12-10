@@ -73,8 +73,10 @@ lemma minpoly_sqrtNegD : X ^ 2 - C (-d : ℚ) = minpoly ℚ (I * √d) :=
   minpoly.eq_of_irreducible_of_monic (X_pow_sub_C_irreducible_of_prime Fact.out
   (sq_nonneg · |>.not_gt <| by simp [·])) (by simp) (by monicity!)
 
-lemma finrank_K : finrank ℚ (QuadField d) = 2 :=
-  adjoin.finrank (isIntegral_sqrtNegD d) ▸ minpoly_sqrtNegD d ▸ natDegree_X_pow_sub_C
+lemma finrank_K : finrank ℚ (QuadField d) = 2 := by
+  have h := adjoin.finrank (isIntegral_sqrtNegD d)
+  rw [← minpoly_sqrtNegD, natDegree_X_pow_sub_C] at h
+  exact h
 
 instance : IsTotallyComplex (QuadField d) := ⟨fun _ ↦ not_isReal_iff_isComplex.1
   (by simpa [← map_pow] using sq_nonneg <| embedding_of_isReal · (sqrtNegD d))⟩

@@ -60,10 +60,39 @@ lemma map_prod_rootCoeffEval_eq_zero {A} {q : S → MvPolynomial (Fin a) ℤ} (h
         ← pow_smul_esymm] using congr($(((x j σ).map (c • ·)).prod_X_sub_X_eq_sum_esymm).eval 1)]
         using h)) (prod_hom_rel ⟨1, by simp⟩ fun σ _ _ ↦ mul_mem_mul ?_)
   simp [rootCoeffEval, aeval_eq_eval₂Hom, eval₂_eq', ← sum_fn, ← zsmul_eq_mul]
-  refine sum_mem fun d h ↦ zsmul_mem (le_def.1 (pow_le_pow_right' (one_le.2 (subset_span
-    (.intro 0 (by ext; simp [e, Multiset.esymm])))) ((le_totalDegree h).trans (hι σ))) ?_) _
-  simpa [sum_fintype, prod_fn, prod_X_sub_C_coeff, *, e] using prod_pow_mem_graded (span K
-    (.range (e σ)) ^ · :) 1 (e σ ·.castSucc.rev) d (by simp [mem_span_of_mem])
+  refine sum_mem fun d h ↦ zsmul_mem (IsConcreteLE.le_iff.1 (pow_le_pow_right'
+    (Submodule.one_le.2 (subset_span
+      (Set.mem_range.2 ⟨0, _root_.funext fun j ↦ by
+        change (-1 : R) ^ (0 : ℕ) * (x j σ).esymm (0 : ℕ) = 1
+        simp [Multiset.esymm_zero]⟩)))
+    ((le_totalDegree h).trans (hι σ))) ?_) _
+  have hE : ∀ i : Fin a, (fun j ↦ ((x j σ).map fun t ↦ Polynomial.X - Polynomial.C t).prod.coeff
+      (i : ℕ)) ∈ span K (Set.range fun k : Fin a.succ ↦ fun j ↦ (-1 : R) ^ (k : ℕ) *
+      (x j σ).esymm (k : ℕ)) := by
+    intro i
+    refine subset_span (Set.mem_range.2 ⟨⟨a - (i : ℕ), Nat.lt_succ_of_le (Nat.sub_le _ _)⟩,
+      _root_.funext fun j ↦ ?_⟩)
+    have hi : (i : ℕ) ≤ Multiset.card (x j σ) := by rw [hx j σ]; exact i.2.le
+    show (-1 : R) ^ (a - (i : ℕ)) * (x j σ).esymm (a - (i : ℕ)) = _
+    rw [Multiset.prod_X_sub_C_coeff _ hi, hx j σ]
+  have hprod : ∀ s : Finset (Fin a), (∏ i ∈ s, (fun j ↦ ((x j σ).map fun t ↦ Polynomial.X -
+      Polynomial.C t).prod.coeff (i : ℕ)) ^ d i) ∈ span K (Set.range fun k : Fin a.succ ↦ fun j ↦
+      (-1 : R) ^ (k : ℕ) * (x j σ).esymm (k : ℕ)) ^ (∑ i ∈ s, d i) := by
+    intro s
+    induction s using Finset.induction_on with
+    | empty => rw [Finset.prod_empty, Finset.sum_empty, pow_zero]; exact Submodule.one_le.1 le_rfl
+    | insert k s hk ih =>
+      rw [Finset.prod_insert hk, Finset.sum_insert hk, pow_add]
+      exact Submodule.mul_mem_mul (Submodule.pow_mem_pow _ (hE k) _) ih
+  have hsum : d.sum (fun _ e ↦ e) = ∑ i, d i := Finsupp.sum_fintype _ _ fun _ ↦ rfl
+  have hfun : (fun j ↦ ∏ i, ((x j σ).map fun t ↦ Polynomial.X - Polynomial.C t).prod.coeff
+      (i : ℕ) ^ d i) = ∏ i, (fun j ↦ ((x j σ).map fun t ↦ Polynomial.X - Polynomial.C t).prod.coeff
+      (i : ℕ)) ^ d i := by
+    funext j; simp [Finset.prod_apply]
+  have key := hprod Finset.univ
+  rw [← hfun] at key
+  rw [hsum]
+  exact key
 
 attribute [simp↓ low] finsum_eq_sum_of_fintype
 
@@ -112,7 +141,10 @@ lemma finMean_conj : finMean (conj <| f ·) = conj (finMean f) := by simp
 lemma finMean_equiv (e : β ≃ α) (h : ∀ x, f (e x) = g x) : finMean f =
   finMean g := by simp [← h, card_congr e]
 
-lemma finMean_prod f : @finMean (α × β) f = finMean fun x ↦ finMean (f ⟨x, ·⟩) := by simp; grind
+lemma finMean_prod f : @finMean (α × β) f = finMean fun x ↦ finMean (f ⟨x, ·⟩) := by
+  classical
+  simp [finMean, finsum_eq_sum_of_fintype, Finset.sum_product, Nat.card_prod]
+  field_simp
 
 lemma finMean_comp_surjective [AddGroup α] [AddGroup β] (p : α →+ β) (hp : (⇑p).Surjective) f :
   finMean (f <| p ·) = finMean f :=

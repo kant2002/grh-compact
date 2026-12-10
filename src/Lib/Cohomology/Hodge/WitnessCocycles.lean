@@ -10,7 +10,7 @@ noncomputable section
 
 section
 
-open CategoryTheory NatTrans Function FreeAbelianGroup AddCommGrpCat ShortComplex QuotientAddGroup
+open CategoryTheory NatTrans Function FreeAddCommGroup AddCommGrpCat ShortComplex QuotientAddGroup
 variable {C} [Category C] {F M N : C ⥤ Ab} {Y : C ⥤ Type 1} (A : C) (α : M ⟶ N) (U : Subfunctor Y)
 
 /-- For maps s_A: Y(A) → F(A) natural in A, the morphism Z[Y] → F sending [y] to s_A(y). -/
@@ -81,7 +81,7 @@ end
 
 attribute [-simp] zsmul_eq_mul Even.neg_pow map_smul
 
-open CategoryTheory MonoidalCategory Abelian.Ext FreeAbelianGroup QuotientAddGroup Fin ShortComplex
+open CategoryTheory MonoidalCategory Abelian.Ext FreeAddCommGroup QuotientAddGroup Fin ShortComplex
   abCoker H freeAb
 variable {C} [Category C] {m n} {V L : C ⥤ _} (R : Subfunctor (V ⊗ L))
 

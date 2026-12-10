@@ -11,8 +11,13 @@ variable {k m : ℕ} {T : Type} [Add T] [One T] (v : T → Bool) (P : ℝ) (k' :
 
 /-- For permutations σ_j, the linear map ν ↦ β with β(b,j) = ±(P·ν(b,j+1) − ν(σ_j b, j)), the
 sign being + if v j is true and − otherwise. -/
-@[simps!] def permStep (σ : T → Perm (Fin k)) : Module.End ℝ (Fin k × T → ℝ) := .pi fun x ↦
+def permStep (σ : T → Perm (Fin k)) : Module.End ℝ (Fin k × T → ℝ) := .pi fun x ↦
   ite (v x.2) (1 : ℝ) (-1) • (P • .proj (x.1, x.2 + 1) - .proj (σ x.2 x.1, x.2))
+
+lemma permStep_apply (σ : T → Perm (Fin k)) (ν : Fin k × T → ℝ) (x : Fin k × T) :
+    permStep v P σ ν x = ite (v x.2) (1 : ℝ) (-1) * (P * ν (x.1, x.2 + 1) - ν (σ x.2 x.1, x.2)) := by
+  simp only [permStep, LinearMap.pi_apply]
+  split_ifs <;> simp
 
 /-- The set Σ of real vectors β ≥ 0 with ∑_b β(b,j) in [D_j − 1, D_j] for every j. -/
 def slab (D : T → ℝ) := {β : Fin k' × T → ℝ | 0 ≤ β ∧ ∀ j, ∑ b, β (b, j) ∈ Icc (D j - 1) (D j)}
@@ -50,10 +55,20 @@ lemma volume_inter_slab_eq_signed_sum {v : Fin (m + 1) → _} (hP : 1 < P) D {Ω
           Δ id / k.factorial * (∑ τ : Perm (Fin k), τ.sign / Δ τ) * volume.real (slab k D) := by
   let S σ (τ : _ → Perm (Fin k)) (Y : Set _) := {ν | let β := permStep v P σ (ν ∘ prodCongrLeft τ)
     (∀ j, ∑ b, permStep v P 1 ν (b, j) ∈ Icc (D j - 1) (D j)) ∧ (∀ j b, 0 < β (b, j)) ∧ β ∈ Y}
-  -- the map of `σ` is injective, as `P > 1`
-  have z σ : (@permStep k _ _ _ v P σ).det ≠ 0 := (bot_lt_ker_of_det_eq_zero · |>.not_ge fun ν h ↦
-    norm_le_zero_iff.1 (by nlinarith [(funext fun x ↦ by simpa [ite_eq_iff'] using (mul_eq_zero.1
-    congr($h (_, _ - 1))) : P • ν = ν ∘ _) ▸ pi_norm_comp_le .., norm_smul P ν, P.le_norm_self]))
+  -- the map of `σ` is injective, as `P > 1`: `P • ν = ν ∘ f` for a self-map `f`, which does not
+  -- increase the sup norm
+  have z σ : (@permStep k _ _ _ v P σ).det ≠ 0 := (bot_lt_ker_of_det_eq_zero · |>.not_ge fun ν h ↦ by
+    have e y : P * ν y = ν (σ (y.2 - 1) y.1, y.2 - 1) := by
+      have h0 := congrFun (LinearMap.mem_ker.1 h) (y.1, y.2 - 1)
+      simp only [permStep_apply, sub_add_cancel, Pi.zero_apply] at h0
+      have hs : ite (v (y.2 - 1)) (1 : ℝ) (-1) ≠ 0 := by split_ifs <;> norm_num
+      exact sub_eq_zero.1 ((mul_eq_zero.1 h0).resolve_left hs)
+    have hP' : P • ν = ν ∘ (fun y ↦ (σ (y.2 - 1) y.1, y.2 - 1)) := funext fun y ↦ by
+      simpa [smul_eq_mul] using e y
+    have hn : ‖P • ν‖ ≤ ‖ν‖ := by
+      rw [hP']; exact (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun y ↦ norm_le_pi_norm ν _
+    rw [norm_smul, Real.norm_of_nonneg (by linarith : (0 : ℝ) ≤ P)] at hn
+    exact norm_le_zero_iff.1 (by nlinarith [norm_nonneg ν]))
   -- change of variables; the walls `β x = 0` are null sets
   have V σ τ Y : volume (S σ τ Y) = .ofReal |(permStep v P σ * (Perm.permMatrix ℝ
     (prodCongrLeft τ)).toLin').det⁻¹| * volume (Y ∩ slab k D) := by
@@ -74,7 +89,7 @@ lemma volume_inter_slab_eq_signed_sum {v : Fin (m + 1) → _} (hP : 1 < P) D {Ω
       .pi fun x ↦ x.2.cases 0 (proj ⟨x.1, ·.castSucc⟩)) * (1 - B ∘ₗ A) by
       ext x ⟨b, j⟩
       cases j using lastCases <;>
-      simp +zetaDelta [← succ_last, partialProd_succ, permMatrix_mulVec] <;> grind)).det)⟩
+      simp +zetaDelta [← succ_last, partialProd_succ, permMatrix_mulVec, permStep_apply])).det)⟩
   have e ν : ∑ τ, (S 1 τ Ω).indicator (fun _ ↦ 1) ν =
       ∑ σ, (S σ 1 univ).indicator (fun _ ↦ ((List.ofFn σ).prod.sign : ℝ)) ν := ?_
   · simpa [↓integral_finsetSum, integrable_indicator_iff, fun σ ↦
@@ -99,11 +114,34 @@ lemma volume_inter_slab_eq_signed_sum {v : Fin (m + 1) → _} (hP : 1 < P) D {Ω
   · simp [↓det_reindex, ← Int.cast_prod, ← Units.coe_prod, det_apply', map_list_prod,
       prod_ofFn, -List.ofFn_succ, (AddGroup.addRight_bijective 1).prod_comp (Perm.sign <| τ ·),
       prod_univ_sum, Fintype.prod_ite_zero, -Units.val_mul]
+    refine sum_congr rfl fun x _ => ?_
+    simp [permStep_apply, Equiv.swap_apply_left, Equiv.prodCongrLeft_apply, Function.swap]
   convert Fintype.prod_boole with j
   have a := (anti (j + 1)).const_mul (by bound : 0 ≤ P)
   by_cases v j <;> [convert (det_transpose _).trans (det_interlacing_indicator a (anti j)); convert
-    det_interlacing_indicator (anti j) a using 2] <;> simp [← ext_iff, τ, *, forall_and, sub_add]
-  infer_instance
+    det_interlacing_indicator (anti j) a using 2] <;> simp [← ext_iff, τ, *, forall_and, sub_add, permStep_apply, Equiv.swap_apply_left,
+    Equiv.prodCongrLeft_apply, Function.swap]
+  all_goals try infer_instance
+
+lemma nonneg_of_pieri_chain {k : ℕ} {P : ℝ} (hP : 1 < P) (y : Fin k → ℝ)
+    (h : ∀ a : Fin k, 0 ≤ y a - P * (if h : a.1 + 1 < k then y ⟨a.1 + 1, h⟩ else 0)) (a : Fin k) :
+    0 ≤ y a := by
+  have key : ∀ n : ℕ, ∀ a : ℕ, ∀ ha : a < k, a + n + 1 = k → 0 ≤ y ⟨a, ha⟩ := by
+    intro n
+    induction n with
+    | zero =>
+      intro a ha h1
+      have h3 := h ⟨a, ha⟩
+      have hlt : ¬ a + 1 < k := by omega
+      simpa [hlt] using h3
+    | succ n ih =>
+      intro a ha h1
+      have h2 := ih (a + 1) (by omega) (by omega)
+      have h3 := h ⟨a, ha⟩
+      have hlt : a + 1 < k := by omega
+      simp [hlt] at h3
+      nlinarith [mul_nonneg (by linarith : (0:ℝ) ≤ P) h2]
+  exact key (k - a.1 - 1) a.1 a.2 (by have := a.2; omega)
 
 /-- Let P > 1, q = P^N, and let Ω be a set such that `permStep` v P 1 ν lies in Ω exactly when ν
 lies in `pieriCone` v P. Then ∏_{l=1}^{k} (q^l − 1)/(q − 1) · vol(Ω ∩ Σ) = vol(Σ), for Σ =
@@ -127,12 +165,42 @@ lemma prod_mul_volume_inter_slab {N} [NeZero N] {v P} (hP : 1 < P) (D : ZMod N �
   have deg β : ∑ b, F β (b, 0) = ∑ b, β (b, 0) := sub_eq_zero.1 (by convert (sum_range_sub' (fun c ↦
     (d c - 1) * p c β) k) <;> simp [sum_range, F, p, ↓← sum_sub_distrib, -smul_dite] <;> grind)
   have D0 : 0 < F.det := by simp [prod_pos, d, one_lt_pow₀, *]
-  have := @volume_inter_slab_eq_signed_sum k 0 P ⊤ q 1 (pieriCone ⊤ P) (by simp [pieriCone, field])
+  have := @volume_inter_slab_eq_signed_sum k 0 P ⊤ q 1 (pieriCone ⊤ P) (by
+    have hP1 : (0:ℝ) < P - 1 := sub_pos.2 q
+    intro ν
+    simp [pieriCone, permStep_apply]
+    constructor <;> intro h b b' e <;> nlinarith [h b b' e, hP1])
   erw [@Set.ext _ (_ ∩ _) (F ⁻¹' slab k 1), Measure.real, volume.addHaar_preimage_linearMap D0.ne',
     toReal_mul, mul_left_inj' (toReal_pos (mt (measure_mono_null (s := .Icc 0 (↑k)⁻¹) fun β ⟨h, g⟩ ↦
     ⟨h, by simp; grw [← h _, g _]; simp [mul_inv_le_one]⟩) (by simp [Real.volume_Icc_pi]))
     (Set.univ_inter _ ▸ isBounded_inter_slab ..).measure_lt_top.ne).ne', pow_one] at this
   simp [↓← this, ← det, abs_of_nonneg, D0.le, field, d]; rfl
-  simp [slab, deg, ← and_assoc, pieriCone, Pi.le_def]
-  simpa [F, p, DFunLike.dite_apply, d, one_lt_pow₀, *] using fun β _ _ ↦ ⟨by bound, fun h ↦
-    ⟨by grind, WellFoundedGT.fix fun b I ↦ (h b).trans' (by grind [mul_nonneg])⟩⟩
+  simp [slab, deg, ← and_assoc, pieriCone, Pi.le_def, permStep_apply]
+  intro x h1 h0
+  have hd : ∀ a : Fin k, 0 < d a.1 := fun a =>
+    div_pos (sub_pos.2 (one_lt_pow₀ q (Nat.succ_ne_zero _))) (sub_pos.2 q)
+  have hF : ∀ a : Fin k, F x (a, 0) =
+      d a.1 * (x (a, 0) - P * (if h : a.1 + 1 < k then x (⟨a.1 + 1, h⟩, 0) else 0)) := fun a => by
+    simp [F, p, DFunLike.dite_apply]
+  constructor
+  · rintro ⟨hc, hn⟩ a
+    rw [hF]
+    apply mul_nonneg (hd a).le
+    split_ifs with h2
+    · nlinarith [hc a ⟨a.1 + 1, h2⟩ rfl]
+    · linarith [hn a]
+  · intro hF'
+    have hy : ∀ a : Fin k, 0 ≤ x (a, 0) - P * (if h : a.1 + 1 < k then x (⟨a.1 + 1, h⟩, 0) else 0) :=
+      fun a => by
+        have h3 := hF' a
+        rw [hF a] at h3
+        exact (mul_nonneg_iff_of_pos_left (hd a)).1 h3
+    have hnn : ∀ a : Fin k, 0 ≤ x (a, 0) := fun a => nonneg_of_pieri_chain q (fun a => x (a, 0)) hy a
+    refine ⟨fun b b' e => ?_, hnn⟩
+    have hlt : b.1 + 1 < k := by rw [e]; exact b'.2
+    have hb' : (⟨b.1 + 1, hlt⟩ : Fin k) = b' := Fin.ext e
+    have h3 : (if h : b.1 + 1 < k then x (⟨b.1 + 1, h⟩, 0) else 0) = x (b', 0) := by
+      rw [dif_pos hlt, hb']
+    have h4 := hy b
+    rw [h3] at h4
+    nlinarith [mul_nonneg (sub_pos.2 q).le h4]

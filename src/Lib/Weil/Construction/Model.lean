@@ -211,7 +211,8 @@ lemma hom_ext {L L' : Model H →L[ℂ] Y} (h : ∀ y, L (heisOp y vacElem) = L'
 /-- For v, w in the reproducing space of a vacuum e, with its Heisenberg representation ϱ, one
 has v ⊗ w = ∫ v(y) ϱ(y)w dμ(y) = w(0)·v. -/
 @[simp] lemma integrated_eq_smul : he.heisRep.integrated v w =
-  w 0 • v := congr($(hom_ext (L' := .smulRightL ℂ _ _ (modelEval 0)) fun _ ↦ hom_ext fun _ ↦
+  w 0 • v := congr($(hom_ext (L := he.heisRep.integrated) (L' := ContinuousLinearMap.smulRightL ℂ ℂ ℂ (Model H)
+  (Model H) (modelEval 0)) fun _ ↦ hom_ext fun _ ↦
   ext (by simp [integrated_apply_eq_integral, he.3, he.5, -add_left, field])) v w)
 
 /-- A bounded continuous K: W → X, X Banach, yields a bounded linear L from the reproducing

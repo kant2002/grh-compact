@@ -34,11 +34,17 @@ lemma exists_int_approx (x : LocInt w) n : ∃ a : 𝓞 E, v (algebraMap E _ a -
 lemma algebraMap_ResField_surjective : (⇑(algebraMap (𝓞 E) (ResField w))).Surjective := Quot.ind
     (exists_int_approx w · 0 |>.imp fun _ ↦ residue_eq_iff_valuation_sub_lt_one.2)
 
-lemma card_ResField : .card (ResField w) = w.q := card_congr
-    (RingHom.quotientKerEquivOfSurjective (algebraMap_ResField_surjective w)).1 ▸ by rcongr; simp
+lemma card_ResField : .card (ResField w) = w.q := by
+  have ker_eq : RingHom.ker (algebraMap (𝓞 E) (ResField w)) = w.1 :=
+    SetLike.ext fun x ↦ by simp
+  have e := (RingHom.quotientKerEquivOfSurjective (algebraMap_ResField_surjective w)).symm.trans
+    (Ideal.quotEquivOfEq ker_eq)
+  change Nat.card (ResField w) = w.1.absNorm
+  rw [Ideal.absNorm_of_ne_bot w.ne_bot, Submodule.cardQuot_apply]
+  exact Nat.card_congr e.toEquiv
 
 instance instFiniteResField : Finite (ResField w) :=
-  finite_of_card_ne_zero (by simp [card_ResField])
+  finite_of_card_ne_zero (by rw [card_ResField]; exact (FinPlace.q_bounds (w := w)).2.1)
 
 instance : ProperSpace (LocField w) :=
     properSpace_iff_completeSpace_and_isDiscreteValuationRing_integer_and_finite_residueField.2
@@ -63,11 +69,21 @@ instance : Fact (∀ w : FinPlace E, IsOpen (LocInt w).carrier) := ⟨(isOpen_in
 
 deriving instance T0Space, LocallyCompactSpace for 𝔸f E
 
-lemma isCompact_Ô :
-    IsCompact (Ô E : Set (𝔸f E)) := (Set.ext fun _ ↦ mem_Ô).substr ((range_structureMap ..).subst
-    (isCompact_range (X := ∀ w, LocInt w) isEmbedding_structureMap.continuous))
+lemma coe_Ô : (Ô E : Set (𝔸f E)) = {f : 𝔸f E | ∀ w : FinPlace E, f w ∈ (LocInt w : Set (LocField w))} := by
+  ext f
+  simp only [SetLike.mem_coe, mem_Ô, Set.mem_ofPred_eq, mem_adicCompletionIntegers]
 
-lemma isOpen_Ô : IsOpen (Ô E : Set (𝔸f E)) := (Set.ext fun _ ↦ mem_Ô).substr (isOpen_forall_mem out)
+lemma isCompact_Ô : IsCompact (Ô E : Set (𝔸f E)) := by
+  have h := isCompact_range (X := ∀ w, LocInt w)
+    (isEmbedding_structureMap (R := fun w : FinPlace E => LocField w)
+      (A := fun w => (LocInt w : Set (LocField w))) (𝓕 := Filter.cofinite)).continuous
+  rw [range_structureMap] at h
+  rw [coe_Ô]
+  exact h
+
+lemma isOpen_Ô : IsOpen (Ô E : Set (𝔸f E)) := by
+  rw [coe_Ô]
+  exact isOpen_forall_mem out
 
 @[fun_prop] lemma continuous_evalAt : Continuous (evalAt w) := continuous_eval w
 

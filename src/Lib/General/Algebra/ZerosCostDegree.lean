@@ -224,13 +224,20 @@ lemma linSubst_eq_bind₁ : linSubst A =
 
 attribute [local simp ←] ext_iff toMvPolynomial_mul C_mul' degree_eq_sum
 
-@[simp] lemma linSubst_one : linSubst 1 f = f := by simp [linSubst_eq_bind₁]
+@[simp] lemma linSubst_one : linSubst 1 f = f := by
+  simp [linSubst_eq_bind₁, bind₁, aeval_X_left_apply]
 
 lemma linSubst_mul : linSubst (A * B) f =
-  linSubst A (linSubst B f) := by simp [linSubst_eq_bind₁, bind₁_bind₁]
+  linSubst A (linSubst B f) := by
+  have h : (Bᵀ * Aᵀ).toMvPolynomial = fun i ↦ aeval Aᵀ.toMvPolynomial (Bᵀ.toMvPolynomial i) :=
+    funext (toMvPolynomial_mul _ _)
+  simp only [linSubst_eq_bind₁, transpose_mul, h, bind₁]
+  rw [comp_aeval_apply]
 
 lemma map_linSubst : MvPolynomial.map ψ (linSubst A f) =
-  linSubst (A.map ψ) (MvPolynomial.map ψ f) := by simp [linSubst, map_bind₁]
+  linSubst (A.map ψ) (MvPolynomial.map ψ f) := by
+  rw [linSubst, linSubst, map_aeval_eq_aeval_map_map]
+  congr 2; funext i; simp [Finset.sum_apply, smul_eq_C_mul]
 
 variable {a f} {S} [Fintype S] (α : Monomials σ a)
 
@@ -284,6 +291,10 @@ lemma exists_le_cost_of_vanishing {K ι S : Type} [Field K] [Fintype ι] [Fintyp
   -- the products `b α γ` = x^α ∏_u (x_u^κ_u − g_u)^γ_u
   let b α γ := monomial α 1 * bind₁ (fun u ↦ X u ^ κ u - g u) (monomial γ 1)
   let v (x : univ.finsupp (range ∘ κ) × Γ) := b x.1 x.2
+  have hF (u : ι) : bind₁ (fun w ↦ X w ^ κ w - g w) (X u) = X u ^ κ u - g u :=
+    aeval_X (fun w ↦ X w ^ κ w - g w) u
+  have hX (p : MvPolynomial ι K) : aeval (fun i ↦ (X i : MvPolynomial ι K)) p = p :=
+    aeval_X_left_apply p
   have lin {N p} h : p ∈ N := span_le.2 (Set.forall_mem_image.2 h)
     ((basisMonomials ι K).mem_span_image.2 (le_refl ↑p.support))
   -- those with `α < κ` span, triangularly for the cost; they vanish to order `|γ|`
@@ -293,13 +304,13 @@ lemma exists_le_cost_of_vanishing {K ι S : Type} [Field K] [Fintype ι] [Fintyp
     by_cases! e : ∀ u, α u < κ u
     exact (lt_or_ge _ d).elim (mem_sup_left <| subset_span ⟨⟨⟨_, by simpa [mem_finsupp_iff]⟩,
       γ, hΓ.ge ·⟩, rfl⟩) fun o ↦ mem_sup_right (hγ (by grw [o, weight_eq_sum]; simp; positivity)
-      (funext (hJ · (mul_mem_left _ _ (le_comap_pow _ d (pow_right_mono (by simp [Ideal.span_le,
+      (funext (hJ · (mul_mem_left _ _ (le_comap_pow _ d (pow_right_mono (by simp [Ideal.span_le, bind₁,
       h0]) d ((mem_pow_idealOfVars_iff ..).2 (by simpa))))))))
     obtain ⟨u, β, rfl⟩ := e.imp fun _ ↦ exists_add_of_le ∘ single_le_iff.2
     simp [weight, κ0, ne_of_gt] at *
     convert add_mem (ih β ?_ ?_ (Finsupp.single u 1 + γ) ?_)
       (@lin (.comap (.mulRight K (b β γ)) (_ ⊔ M))
-      (g u) fun δ e ↦ by simp [b]; apply ih <;> grind) <;> simp [b, monomial_single_add] <;> grind
+      (g u) fun δ e ↦ by simp [b]; apply ih <;> grind) <;> simp [b, monomial_single_add] <;> grind +verbose
   -- those with `|γ| < d` are as many as the jets, so they are independent modulo the kernel
   refine f0.imp_symm fun H ↦ (range_ker_disjoint (v := v)
     (linearIndependent_of_top_le_span_of_card_le_finrank (fun y _ ↦ ?_) (by simp; bound))).le_bot
@@ -309,5 +320,5 @@ lemma exists_le_cost_of_vanishing {K ι S : Type} [Field K] [Fintype ι] [Fintyp
     .pow ∘ isCoprime_of_isMaximal ∘ mt fun h ↦ inj (by ext u; simpa using h.ge (by simp :
     X u - C (z t' u) ∈ _))) fun t ↦ T (-z t) (∑ γ, monomial γ.1 (y (t, γ)))
   rw [Set.range_comp, span_image, ← show J p = y by
-    ext x; simpa [J, T, bind₁_bind₁, coeff_sum] using hJ x (h _)]
+    ext x; simpa [J, T, bind₁, comp_aeval_apply, coeff_sum, coeff_monomial, hX] using hJ x (h _)]
   exact (comap_map_eq ..).ge (lin fun α _ ↦ by simpa [b] using div J.ker α 0)

@@ -1,6 +1,6 @@
 # Attribution
 
-Each declaration below adapts or closely follows, in whole or in part and with changes, a definition, statement or proof from Mathlib (Apache License, Version 2.0). Names may omit a namespace. Mathlib names and files are those of commit 56a005855ea17e0b0958f73ec801ae140b0a1679 (the names also occur, in the same files, at 0df444a360eaa60ab8c11dca51a86af692955474).
+Each declaration below adapts or closely follows, in whole or in part and with changes, a definition, statement or proof from Mathlib (Apache License, Version 2.0). Names may omit a namespace. Mathlib names and files are those of commit 31ce06eaadf4a200c0e1407c5f10953cf606b8f8.
 
 | file | declaration | Mathlib declaration | Mathlib file |
 |---|---|---|---|

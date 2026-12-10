@@ -23,7 +23,7 @@ include h
 /-- If S is p-torsion-free and p-adically complete, then p lies in the ideal 𝔡(S) of the x such
 that n! divides x^n for every n. -/
 lemma IsCompleteTorsionFree.p_mem_pdIdeal : ↑p ∈ pdIdeal S := fun n ↦ (coprime_ordCompl hp.out
-  n.factorial_ne_zero).cast.elim fun a ⟨b, _⟩ ↦ ((mem_jacobson_bot.1 (h.2.le_jacobson_bot _
+  n.factorial_ne_zero).cast.elim fun a ⟨b, _⟩ ↦ ((Ring.mem_jacobson_iff.1 (h.2.le_jacobson_bot _
   (subset_span rfl)) (-a)).dvd_mul_right.1 ⟨b, by grind [congr(($(ordProj_mul_ordCompl_eq_self n !
   p) : S)), factorization_def, hp.out]⟩).trans (pow_dvd_pow _ (padicValNat_factorial_le p n))
 

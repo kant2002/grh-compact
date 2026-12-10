@@ -129,7 +129,7 @@ lemma exists_unramified_period [Free ℤ_[p] T] [Module.Finite ℤ_[p] T] (a : T
     (by simpa using! ·.exists_frobEnd_sub_xi_pow_mul_eq 0) w).rec fun x h ↦ ⟨n + (1 - α) ^
     k * x, φ • x, by simp [α, e, ← h, d]; ring!⟩ : ∃ n w, v = α * φ • n - n + (1 - α) ^ e * w).imp
     fun n ↦ .imp' (1 ⊗ₜ b * ·) (by simp [α, TensorProduct.one_def, hb, ← nsmul_eq_mul, φ,
-    ← smul_mul_assoc])) 1).rec fun x k ↦ ⟨_, mem_jacobson_bot (x := 1 - α).1 (isRadical_jacobson _
+    ← smul_mul_assoc])) 1).rec fun x k ↦ ⟨_, Ring.mem_jacobson_iff (x := 1 - α).1 (isRadical_jacobson _
     ⟨e, ((map_algebraMap_iff ..).2 c).le_jacobson_bot _ (by simp [α, TensorProduct.one_def, hb,
     mem_span_singleton, dvd_def, ← nsmul_eq_mul, -smul_tmul'])⟩) x, by simp_all [α]; grind⟩
   have G k m : α ^ k * (φ ^ k * m) • y = m • y := k.rec (by simp) fun k e ↦ by

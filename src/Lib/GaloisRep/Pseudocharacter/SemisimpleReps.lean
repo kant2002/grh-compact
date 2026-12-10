@@ -36,7 +36,8 @@ variable {p : Matrix n n k} (f : PiMat k d →ₐ[k] Matrix N N k) (f' : PiMat k
   [CharZero k] [IsAlgClosed k] [Ring B] [Group H] [Algebra k B] [Module.Finite k B] (ρ : G →* B)
 
 lemma trace_of_idempotent (e : IsIdempotentElem p) : p.trace = p.rank ∧ (p = 0 ↔ p.trace = 0) := by
-  simp [p.trace_toLin'_eq ▸ (e.map toLinAlgEquiv').isProj_range.trace, range_eq_bot]; rfl
+  simp [p.trace_toLin'_eq ▸ (e.map toLinAlgEquiv').isProj_range.trace, range_eq_bot]
+  rw [← Matrix.finrank_range_mulVecLin]; rfl
 
 attribute [local ext] ext_linearMap
 
@@ -84,9 +85,13 @@ lemma mul_intertwiner U z : f z * intertwiner f f' U = intertwiner f f' U * f' z
 
 lemma exists_piMat_retract (h : ∀ i, (f' (piMatrixUnit i)).rank ≤ (f (piMatrixUnit i)).rank) :
     ∃ (P : Matrix N n k) (Q : Matrix n N k), Q * P = 1 ∧ ∀ z, f z * P = P * f' z := by
-  choose J j using (finrank_le_iff_exists_linearMap.1 <| h ·)
+  have hJ i : Module.finrank k (LinearMap.range (f' (piMatrixUnit i)).mulVecLin) ≤
+      Module.finrank k (LinearMap.range (f (piMatrixUnit i)).mulVecLin) := by
+    rw [Matrix.finrank_range_mulVecLin, Matrix.finrank_range_mulVecLin]; exact h i
+  choose J j using (finrank_le_iff_exists_linearMap.1 <| hJ ·)
   choose U u using (J · |> (Module.projective_lifting_property _ · (surjective_rangeRestrict _)))
-  choose L l using (Submodule.subtype _ ∘ₗ J · |>.exists_leftInverse_of_injective (by aesop))
+  choose L l using fun x ↦ (Submodule.subtype _ ∘ₗ J x).exists_leftInverse_of_injective
+    (LinearMap.ker_eq_bot.2 ((Submodule.injective_subtype _).comp (j x)))
   refine ⟨_, intertwiner f' f (Submodule.subtype _ ∘ₗ L · |>.toMatrix'), ?_,
     mul_intertwiner f _ (U · ∘ₗ rangeRestrict _ |>.toMatrix')⟩
   simp_all [intertwiner.eq_1 f', intertwiner_mul_piMatrixUnit, ext_iff_mulVec, ← mulVec_mulVec,

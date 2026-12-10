@@ -73,19 +73,60 @@ an invertible b, block upper triangular for wt, such that X b has entries in R a
 inverse with entries in R. -/
 lemma IsValuationPair.exists_isPrimitiveMatrix_mul {X : Matrix n k A} (h : HasLeftInv X) (wt :
   k → ℕ := 0) : ∃ b : GL k A, b.1.BlockTriangular wt ∧ IsPrimitiveMatrix R (X * b.1) := by
-  obtain ⟨⟨L, _⟩, U, _, D, _, e, f⟩ := h, val.hermite .inr (X.fromRows 0) wt
+  obtain ⟨⟨L, _⟩, U, hU, D, _, e, f⟩ := h, val.hermite .inr (X.fromRows 0) wt
   cases (congr(toRows₁ $e) : X = U.1.toBlocks₁₂ * D)
   obtain ⟨b, ⟨⟩⟩ := IsUnit.of_mul_eq_one_right _ (by rwa [L.mul_assoc])
-  refine ⟨b⁻¹, ?_, ?_, _, ?_, by simpa [← ext_iff, mul_apply] using congr($f * b⁻¹)⟩
-    <;> simp_all [IsIntMatrix, mem_intGL, toBlocks₁₂, blockTriangular_inv_of_blockTriangular]
+  refine ⟨b⁻¹, ?_, ?_, (U⁻¹).1.submatrix Sum.inr Sum.inl, ?_, ?_⟩
+  · simp_all [IsIntMatrix, mem_intGL, toBlocks₁₂, blockTriangular_inv_of_blockTriangular]
+  · simp_all [IsIntMatrix, mem_intGL, toBlocks₁₂, blockTriangular_inv_of_blockTriangular]
+  · intro i j
+    exact (mem_intGL.1 hU).2 (Sum.inr i) (Sum.inl j)
+  · have h1 : U.1.submatrix Sum.inr Sum.inr * (b : Matrix k k A) = 0 := by
+      ext l j
+      have h := congrFun₂ e (Sum.inr l) j
+      simp only [Matrix.fromRows_apply_inr, Matrix.zero_apply, Matrix.mul_apply,
+        Matrix.submatrix_apply, id_eq] at h
+      simp only [Matrix.mul_apply, Matrix.submatrix_apply, Matrix.zero_apply]
+      exact h.symm
+    have hU22 : U.1.submatrix Sum.inr Sum.inr = 0 := by
+      calc U.1.submatrix Sum.inr Sum.inr
+          = U.1.submatrix Sum.inr Sum.inr * (b : Matrix k k A) * ((b⁻¹ : (Matrix k k A)ˣ) : Matrix k k A) := by
+            rw [mul_assoc, Units.mul_inv, mul_one]
+        _ = 0 := by rw [h1, zero_mul]
+    have hU22' : ∀ i j, U.1 (Sum.inr i) (Sum.inr j) = 0 := fun i j => by
+      simpa using congrFun₂ hU22 i j
+    have key : ∀ i j, ∑ l, (U⁻¹).1 (Sum.inr i) (Sum.inl l) * U.1 (Sum.inl l) (Sum.inr j)
+        = (1 : Matrix k k A) i j := by
+      intro i j
+      simpa only [Matrix.mul_apply, Fintype.sum_sum_type, hU22', mul_zero, Finset.sum_const_zero,
+        add_zero, Matrix.one_apply, Sum.inr.injEq] using congrFun₂ (Units.inv_mul U) (Sum.inr i) (Sum.inr j)
+    simp only [Matrix.mul_assoc, Units.mul_inv, Matrix.mul_one]
+    ext i j
+    simpa only [Matrix.mul_apply, Matrix.submatrix_apply, Matrix.toBlocks₁₂, Matrix.of_apply] using key i j
 
 /-- Hermite form: if the subring R of A satisfies `IsValuationPair`, then for a k×n matrix M over A
 and an injection ι: k → n, some V in GL_n(R) makes the columns of MV outside the image of ι
 vanish. -/
 lemma IsValuationPair.exists_mul_clear_cols : ∃ V ∈ intGL n R, ∀ᵉ (a) (j ∉ Set.range ι),
-  (M * V.1) a j = 0 := have ⟨k, _, D, _, h, _⟩ := val.hermite ι Mᵀ
-  have := h ▸ (k.2.mul_assoc ..).symm.trans congr(submatrix $k.inv_mul _ ι * D)
-  ⟨transposeGL k⁻¹, by simp_all [← ext_iff, mul_apply, ne_comm, mul_comm, mem_intGL, transposeGL]⟩
+  (M * V.1) a j = 0 := by
+  obtain ⟨k, hk, D, -, h, -⟩ := val.hermite ι Mᵀ
+  have e2 : (k⁻¹).1 * k.1.submatrix id ι = (1 : Matrix n n A).submatrix id ι := by
+    ext i j
+    simpa only [Matrix.mul_apply, Matrix.submatrix_apply, id_eq, Matrix.one_apply] using
+      congrFun₂ (Units.inv_mul k) i (ι j)
+  have e1 : (k⁻¹).1 * Mᵀ = (1 : Matrix n n A).submatrix id ι * D := by
+    rw [h, ← Matrix.mul_assoc, e2]
+  refine ⟨transposeGL k⁻¹, ?_, fun a j hj => ?_⟩
+  · rw [mem_intGL]
+    exact ⟨fun i j => (mem_intGL.1 (inv_mem hk)).1 j i, fun i j => (mem_intGL.1 hk).1 j i⟩
+  · rw [show (transposeGL k⁻¹).1 = (k⁻¹).1ᵀ from rfl]
+    have e3 : (M * (k⁻¹).1ᵀ) a j = ((k⁻¹).1 * Mᵀ) j a := by
+      simp only [Matrix.mul_apply, Matrix.transpose_apply]
+      exact Finset.sum_congr rfl fun m _ => mul_comm _ _
+    rw [e3, e1]
+    simp only [Matrix.mul_apply, Matrix.submatrix_apply, id_eq, Matrix.one_apply]
+    refine Finset.sum_eq_zero fun m _ => ?_
+    rw [if_neg (show j ≠ ι m from fun h' => hj (Set.mem_range.2 ⟨m, h'.symm⟩)), zero_mul]
 
 end
 
@@ -124,12 +165,25 @@ lemma witt_of_quasiReflection_mem (H : Subgroup _) (hH : ∀ v σ h,
   have d {X} : HasLeftInv X → ∃ a : n → R, ∀ i, a ⬝ᵥ Xᵀ i = ite (j = i) 1 0 :=
     (⟨_, congrFun₂ ·.choose_spec j⟩)
   obtain ⟨⟨z, ζ⟩, ⟨a, p⟩, b, q⟩ := hz, (vecMul_surjective_of_invertible g).exists.1 (d hX), d hY
+  have hz0 : z - star z ≠ 0 := ζ.ne_zero
+  have hz1 : star z - z ≠ 0 := sub_ne_zero.2 fun h => hz0 (sub_eq_zero.2 h.symm)
+  have hinv : (star z - z)⁻¹ = -(z - star z)⁻¹ := by rw [← inv_neg, neg_sub]
+  have hs : ∀ u : n → R, star (dotProduct u (J.mulVec (star u))) = dotProduct u (J.mulVec (star u)) :=
+    fun u => by simpa only [star_star] using star_form hJ (star u) (star u)
+  have hz2 : z ≠ 0 := fun h => hz0 (by simp [h])
+  have hne : ∀ u : n → R, dotProduct u (J.mulVec (star u)) ≠ star z := fun u h =>
+    hz0 (sub_eq_zero.2 (by have := hs u; rw [h, star_star] at this; exact this))
+  have hA : ∀ u y : n → R, dotProduct (star y) (J.mulVec (star u)) = 0 → dotProduct u (J.mulVec y) = 0 :=
+    fun u y h => star_eq_zero.1 (by simpa only [star_star, h] using star_form hJ (star u) y)
+  have f1 := star_form hJ (Yᵀ j) (Yᵀ j)
+  have f2 := star_form hJ (Yᵀ j) (Matrix.mulVec g.1.1 (Xᵀ j))
   refine ((vecMul_surjective_iff_isUnit.2 hJ').exists.1 (by simp [add_vecMul]; grind : ∃ u ∈
-    [a, b, a + b], u ⬝ᵥ Yᵀ j * u ᵥ* g ⬝ᵥ Xᵀ j ≠ 0)).rec fun u _ ↦ this _ (mul_mem
+    [a, b, a + b], u ⬝ᵥ Yᵀ j * u ᵥ* g ⬝ᵥ Xᵀ j ≠ 0)).rec fun u hu ↦ this _ (mul_mem
     (hH (star u) (.mk0 (z * (u ⬝ᵥ J *ᵥ star u - star z) / ζ.unit) ?_) ?_) hg) ?_ ?_
+  all_goals (try simp only [← dotProduct_mulVec] at hu)
   all_goals revert σ t; simp +contextual [← mulVec_mulVec, *, quasiReflection,
     U.form_mulVec_mulVec, vecMulVec_mulVec, ← dotProduct_mulVec, ↓op_smul_eq_smul, mulVec_sub] <;>
-    grind [add_dotProduct, star_star, IsUnit.ne_zero, star_form, star_eq_zero, dotProduct_mulVec] :
+    first | (intros; linear_combination star_form hJ (Yᵀ j) (Yᵀ j) - star_form hJ (Yᵀ j) (Matrix.mulVec g.1.1 (Xᵀ j))) | (clear this d hH hX hY h; grind [add_dotProduct, star_star, IsUnit.ne_zero, star_form hJ, star_eq_zero, dotProduct_mulVec]) :
     ∃ g ∈ H, ∀ i ∈ univ, g *ᵥ Xᵀ i = Yᵀ i).imp fun _ ↦ .imp_right (by simpa using! ext_col)
 
 /-- Witt's theorem: over a field with involution having some z − z̄ ≠ 0, for invertible

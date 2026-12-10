@@ -8,7 +8,7 @@ powers, additivity. -/
 
 noncomputable section
 
-open CategoryTheory Functor AddCommGrpCat AddMonoidHom Function Abelian Ext FreeAbelianGroup
+open CategoryTheory Functor AddCommGrpCat AddMonoidHom Function Abelian Ext FreeAddCommGroup
 
 
 
@@ -187,10 +187,11 @@ def IsComparableRing {A} [Mul A] (f : A → R) :=
 
 /-- ∑ m_i h_i = 0 for every family h_i in an abelian group depending only on v_i; equivalently,
 the integers m_i sum to zero on every fibre of v. -/
-def Cancels (m : I → ℤ) (v : I → V) := ∑ i, m i • of (v i) = 0
+def Cancels (m : I → ℤ) (v : I → V) := ∑ i, m i • FreeAddCommGroup.of (v i) = 0
 
 lemma Cancels.mono {m v v'} (h : @Cancels I V _ m v) (H : FactorsThrough v' v) : @Cancels I V' _
-    m v' := by simpa [(H.comp_left _).extend_apply] using! congr(lift (extend v (of ∘ v') 0) $h)
+    m v' := by simpa [(H.comp_left _).extend_apply] using!
+      congr(FreeAddCommGroup.lift (extend v (FreeAddCommGroup.of ∘ v') 0) $h)
 
 /-- For a family F_i of abelian-group-valued functors on C, the functor sending A to the product
 of the groups F_i(A). -/

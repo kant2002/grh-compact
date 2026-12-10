@@ -1,6 +1,7 @@
 # The Generalized Riemann Hypothesis for Dirichlet L-functions, in Lean 4
 
-Research artifact. Not maintained and not accepting contributions.
+**This is update to Lean v4.37.0-rc1 with CI infrastructure**
+
 
 The proof is Levent Alpöge's, with Claude.
 The Lean text and the documents in this project were written by Claude (AI).
@@ -22,7 +23,9 @@ This is the compact edition, about 76,000 lines of code. A readable edition, abo
 All moduli N ≥ 1 and all characters are covered, primitive or not. The last three theorems say nothing about zeros with re s ≤ 0. To trust the result, read `src/Statements.lean`, which imports only Mathlib, the five statements in `src/Main.lean`, and the list of axioms, and build or replay the files. All other definitions occur only inside the proof.
 
 ## Build
-The build needs Lean v4.35.0, set in `lean-toolchain`. It needs Mathlib at commit 56a005855ea17e0b0958f73ec801ae140b0a1679, set in `lake-manifest.json`. Run `lake exe cache get`, then `lake build`. If the cache is missing, Lake builds Mathlib from source (about 85 minutes on 12 cores). A build takes one to two hours on 12 cores; allow 24 GB of memory. The build prints some linter and deprecation warnings. `lakefile.toml` raises the heartbeat limit and the stack size. To list the axioms, run `lake env lean scripts/PrintAxioms.lean`. The first of its five results is `'riemannHypothesis' depends on axioms: [propext, Classical.choice, Quot.sound]`.
+The build needs Lean v4.37.0-rc1, set in `lean-toolchain`. It needs Mathlib at commit 31ce06eaadf4a200c0e1407c5f10953cf606b8f8, set in `lake-manifest.json`. Run `lake exe cache get`, then `lake build`. If the cache is missing, Lake builds Mathlib from source (about 85 minutes on 12 cores). A build takes one to two hours on 12 cores; allow 24 GB of memory. The build prints some linter and deprecation warnings. `lakefile.toml` raises the heartbeat limit and the stack size. To list the axioms, run `lake env lean scripts/PrintAxioms.lean`. The first of its five results is `'riemannHypothesis' depends on axioms: [propext, Classical.choice, Quot.sound]`.
+
+GitHub Actions runs the build with a 60-minute timeout and the Mathlib cache. A cold build may exceed the timeout or the hosted runner's available memory.
 
 ## Checks
 Every file in `src` compiles with the pinned Lean and Mathlib, without errors or `sorry`, and was replayed through the kernel of Lean. The first theorem has Mathlib's type `RiemannHypothesis`, the other four have the types fixed in `src/Statements.lean`, and all five depend only on the three axioms above. These checks show that Lean accepts the proof of the stated theorems.

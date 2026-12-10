@@ -16,6 +16,13 @@ open CategoryTheory ShortComplex Function MonoidalCategory AddCommGrpCat Quotien
 variable {C} [Category C] {V V' V'' : C ⥤ Type 1} {F M N : AbFunctor C} (U : Subfunctor V)
   {U' : Subfunctor V'} {U'' : Subfunctor V''} {α : M ⟶ N}
 
+lemma freeAb_basis_eq_of {X} (x : X) : FreeAddCommGroup.basis X x = FreeAddCommGroup.of x :=
+  Module.Basis.apply_eq_iff.2 (by simp [FreeAddCommGroup.basis])
+
+lemma freeAb_basis_repr_of {X} (x : X) :
+  (FreeAddCommGroup.basis X).repr (FreeAddCommGroup.of x) = Finsupp.single x 1 :=
+  Module.Basis.apply_eq_iff.1 (freeAb_basis_eq_of x)
+
 lemma relFreeAb.shortExact : ∃ w, ShortExact ⟨freeAb.map U.ι, π U, w⟩ := by
   delta π relFreeAb freeAb; exact ⟨_, ⟨(exact_of_app fun _ ↦ (eq_zero_iff ·)).2⟩⟩
 
@@ -31,17 +38,17 @@ instance : HasFlatValues (freeAb V) := ⟨fun _ ↦ .of_linearEquiv (basis _).1�
 lemma relFreeAb.mem_of_mk_mem {A} (S : AddSubgroup (relFreeAb U A)) (h : ∀ y, mk U y ∈ S) :
     ∀ s, s ∈ S := Quot.ind (·.induction_on S.zero_mem h (fun _ ↦ neg_mem) fun _ _ ↦ add_mem)
 
-instance : HasFlatValues (relFreeAb U) := ⟨fun _ ↦ (((map Subtype.val
-  ).toIntLinearMap.exact_map_mkQ_range.split_tfae'.out 2 1 rfl rfl).1 ⟨mk_surjective, (lift (extend
-  (↑) of 0)).toIntLinearMap, (basis _).ext (by simp [basis])⟩).2.elim (.of_retract · _)⟩
+instance : HasFlatValues (relFreeAb U) := ⟨fun _ ↦ (((FreeAddCommGroup.map Subtype.val
+  ).toIntLinearMap.exact_map_mkQ_range.split_tfae'.out 2 1 rfl rfl).1 ⟨mk_surjective, (FreeAddCommGroup.lift (extend
+  (↑) FreeAddCommGroup.of 0)).toIntLinearMap, (FreeAddCommGroup.basis _).ext (by rintro ⟨a, b⟩; simp [freeAb_basis_eq_of]; exact Subtype.val_injective.extend_apply _ _ ⟨a, b⟩)⟩).2.elim (.of_retract · _)⟩
 
 /-- For set-valued functors X, Y, the map ℤ[X × Y] → ℤ[X] ⊗ ℤ[Y] sending [(x, y)] to [x] ⊗ [y]. -/
 def freeAb.prod X Y : freeAb (X ⊗ Y : C ⥤ _) ⟶ abTensor (freeAb X) (freeAb Y) :=
   desc (fun _ x ↦ of x.1 ⊗ₜ of x.2) (by tauto)
 
-instance : IsIso (freeAb.prod V V') := (isoOfAppBijective _ fun _ ↦ congr(Bijective $(lift_ext
-  ((basis _).1.trans ((basis _).tensorProduct (basis _)).1.symm).toAddMonoidHom _
-  (by aesop (add simp basis)))).mp (LinearEquiv.bijective _)).isIso_hom
+instance : IsIso (freeAb.prod V V') := (isoOfAppBijective _ fun _ ↦ congr(Bijective $(FreeAddCommGroup.lift_ext
+  ((FreeAddCommGroup.basis _).1.trans ((FreeAddCommGroup.basis _).tensorProduct (FreeAddCommGroup.basis _)).1.symm).toAddMonoidHom _
+  (by rintro ⟨fst, snd⟩; simp [freeAb_basis_repr_of, freeAb_basis_eq_of, Module.Basis.tensorProduct_apply, Finsupp.linearCombination_single]; rfl))).mp (LinearEquiv.bijective _)).isIso_hom
 
 /-- Let u: V' → V, φ: ℤ[V'] → N and S ⊂ N(A) a subgroup containing φ[x] − φ[y] when u(x) = u(y)
 and φ[x] when u(x) ∈ U(A). Then φ maps the kernel of ℤ[V'(A)] → ℤ[V(A)]/ℤ[U(A)] into S. -/

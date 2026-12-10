@@ -157,7 +157,11 @@ lemma principalMinor_of_forall_not (h : ∀ i, ¬p i) : principalMinor x p = 1 :
 satisfy Δ_p(xb) = Δ_p(x)Δ_p(b). -/
 lemma principalMinor_mul (h : ∀ i j k, p i → ¬p j → p k → x i j = 0 ∨ b j k = 0) :
   principalMinor (x * b) p = principalMinor x p * principalMinor b p := by
-  simp [principalMinor, toBlock_mul_eq_add p p, ← det_mul]; congr; aesop (add simp mul_apply)
+  have hB : (x.toBlock p fun i ↦ ¬p i) * b.toBlock (fun i ↦ ¬p i) p = 0 := by
+    ext i k
+    rw [Matrix.zero_apply, Matrix.mul_apply]
+    exact Finset.sum_eq_zero fun j _ ↦ by rcases h i j k i.2 j.2 k.2 with h1 | h1 <;> simp [h1]
+  simp [principalMinor, toBlock_mul_eq_add p p, ← det_mul, hB]
 
 lemma principalMinor_submatrix (e : m ≃ n) : principalMinor (x.submatrix e e) (p <| e ·) =
   principalMinor x p := .symm (det_submatrix_equiv_self e.subtypeEquivOfSubtype _).symm
@@ -184,6 +188,15 @@ lemma lintegral_norm_add_rpow (z : ℂ) {s} (hz : 0 < z.im) (hs : 1 / 2 < s) : �
   (pow_pos hz 2) hs sq_nonneg (by bound)) using 2 <;> simp (disch := bound) [field, ↓rpow_sub,
   ↓← sqrt_eq_rpow, ↓rpow_neg_eq_inv_rpow, rpow_mul, add_comm, Complex.norm_eq_sqrt_sq_add_sq]
 
+lemma norm_one_add_replicateRow_mul {κ : Type} [Fintype κ] (v : κ → ℂ) :
+    ‖1 + (replicateRow Unit v * (replicateRow Unit v)ᴴ) PUnit.unit PUnit.unit‖ =
+    1 + ∑ i, ‖v i‖ ^ 2 := by
+  have h : 1 + (replicateRow Unit v * (replicateRow Unit v)ᴴ) PUnit.unit PUnit.unit =
+      ((1 + ∑ i, ‖v i‖ ^ 2 : ℝ) : ℂ) := by
+    simp [Matrix.mul_apply, replicateRow, Matrix.conjTranspose_apply, Complex.star_def,
+      Complex.mul_conj, Complex.normSq_eq_norm_sq]
+  rw [h, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
+
 /-- Hua's integral bound: for M positive definite and S invertible of size k, c ≥ 0, r ≥ k, y_i
 = x_iS + a_i, the integral of c|det(M + Σ_{i∈s} y_iᴴy_i)|^{−(|s|+r)} over rows x_i ∈ ℂ^k, i
 ∈ s, is at most c(π^k/(k!|det S|²))^{|s|}|det M|^{−r}.
@@ -206,4 +219,7 @@ lemma hua_integral_le {ι κ : Type} [Fintype κ] {M : Matrix κ κ ℂ} S (hS :
   simp (disch := finiteness) only [← lintegral_const_mul', ← ENNReal.ofReal_mul]; congr! 3
   any_goals simp [vecMulVec_eq Unit, mul_apply, RCLike.mul_conj, mul_pow, ↓mulVec_transpose, *,
     ← conjTranspose_replicateRow, replicateRow_vecMul, Matrix.mul_assoc, det_add_mul, add_vecMul]
-  rw_mod_cast [norm_of_nonneg]; field; repeat finiteness
+  simp only [norm_one_add_replicateRow_mul]
+  have := norm_ne_zero_iff.2 hS
+  have := norm_ne_zero_iff.2 ‹¬C.det = 0›
+  field; repeat finiteness
