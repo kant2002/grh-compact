@@ -18,7 +18,11 @@ lemma mk_complex_eq_mk_padicAlgCl {p} [Fact p.Prime] : #ℂ = #(PadicAlgCl p) :=
   _).trans (by
     have h₁ : #(ℚ_[p]) ≤ #(PadicSeq p) := mk_quotient_le
     have h₂ : #(PadicSeq p) ≤ #(ℕ → ℚ) := mk_set_le _
-    exact h₁.trans h₂))
+    have h₃ : #(ℕ → ℚ) = 𝔠 := by
+      calc
+        #(ℕ → ℚ) = #ℚ ^ #ℕ := by rw [mk_pi, prod_const']
+        _ = 𝔠 := by rw [Cardinal.mkRat, mk_nat, aleph0_power_aleph0]
+    exact max_le (h₁.trans (h₂.trans h₃.le)) aleph0_le_continuum))
 
 variable {p} [ThePrime p]
 
