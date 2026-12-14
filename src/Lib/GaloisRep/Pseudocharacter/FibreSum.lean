@@ -195,4 +195,5 @@ lemma finsum_image_eq_zero_of_fibers {T C S} (hS : S.Finite) ψ {G : T → ℂ} 
   0) (hN : ∀ t ∈ S, F (ψ t) / Nat.card {s ∈ S | ψ s = ψ t} = G t / D) : ∑ᶠ c ∈ ψ '' S, F c = 0 := by
   lift S to Finset T using hS; rw_mod_cast [finsum_mem_finset_eq_sum] at *
   rw [S.sum_image', ← S.sum_div, h₀, zero_div D]
-  intros; rw [Finset.sum_eq_card_nsmul, nsmul_eq_mul, mul_div_cancel₀] <;> simp_all [← hN]; tauto
+  intros; rw [Finset.sum_eq_card_nsmul, nsmul_eq_mul, mul_div_cancel₀] <;>
+    simp_all [← hN, ← Set.ncard_coe_finset, Finset.coe_filter]; tauto
