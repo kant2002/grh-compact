@@ -89,7 +89,7 @@ lemma volume_inter_slab_eq_signed_sum {v : Fin (m + 1) → _} (hP : 1 < P) D {Ω
       .pi fun x ↦ x.2.cases 0 (proj ⟨x.1, ·.castSucc⟩)) * (1 - B ∘ₗ A) by
       ext x ⟨b, j⟩
       cases j using lastCases with
-      | castSucc j =>
+      | cast j =>
           simp +zetaDelta [← succ_last, partialProd_succ, permMatrix_mulVec, permStep_apply]
       | last =>
           simp +zetaDelta [← succ_last, partialProd_succ, permMatrix_mulVec, permStep_apply] <;>
