@@ -145,7 +145,8 @@ lemma IsPlaceOver.exists_above [Algebra.IsAlgebraic L Ω] : ∃ u : FinPlace L, 
 given prime v of K. -/
 lemma IsPlaceOver.exists_smul (h' : IsPlaceOver A' v) : ∃ g : Γ, g • A = A' :=
   let : UniformSpace (𝓞 Ω) := ⊥
-  have := continuousSMul_iff_stabilizer_isOpen.2 (Subgroup.isOpen_mono (fun _ ↦ (ext ·)) <| G.6 ·.1)
+  have := continuousSMul_iff_stabilizer_isOpen.2 (Subgroup.isOpen_mono
+    (fun (_ : 𝓞 Ω) ↦ (ext ·)) (fun x : 𝓞 Ω => G.6 x.1))
   (IsInvariant.exists_smul_of_under_eq_of_profinite _ _
     (h'.centrePrime_liesOver.1 ▸ h.centrePrime_liesOver.1)).imp' (·⁻¹) fun g e ↦ SetLike.ext
     fun x ↦ have ⟨_, o, _⟩ := h'.exists_above (L := fixedFieldOf (id (OpenSubgroup.mk _ (G.6 x))).1)
