@@ -15,7 +15,7 @@ lemma det_mulLeft_mulRight_real {m} [Fintype m] P Q : (mulRightLinearMap m ℝ Q
   ℝ P).det = ‖det P‖ ^ (2 * card n) * ‖(det Q : ℂ)‖ ^ (2 * card m) := by erw [(mulRightLinearMap m
   ℂ Q ∘ₗ mulLeftLinearMap ..).det_restrictScalars, ← det_toMatrix (stdBasis ℂ ..), congrArg det _,
   det_kronecker' P Qᵀ] <;> simp [← ext_iff, toMatrix_apply, stdBasis, Matrix.mul_apply, of_apply,
-  Pi.single_apply, ite_apply, norm_complex_eq, pow_mul, Complex.sq_norm]
+  Pi.single_apply, Finset.sum_ite_eq', ite_apply, norm_complex_eq, pow_mul, Complex.sq_norm]
 
 lemma exists_U_coe_eq : xᴴ * J * x = J → ∃ g : U J, g = x := (⟨U.of isUnit x ·, rfl⟩)
 
