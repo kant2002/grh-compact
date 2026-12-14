@@ -36,10 +36,12 @@ lemma minor_mem_nabla {h τ} {I : Fin h → m} (hI : ∀ s, c (I s) = τ) :
 
 omit [∀ τ, Fintype (n' τ)] in
 lemma rowSubst_mem_nabla {f} (h : f ∈ nabla R fst l) : rowSubst z f ∈ nabla R fst l := by
-  simp [mem_nabla, ← mem_nabla.1 h, borelMul.eq_unfold, sum_mul, univ.sum_comm]
+  simp [mem_nabla, ← mem_nabla.1 h, MvPolynomial.comp_aeval_apply, borelMul.eq_unfold, sum_mul,
+    univ.sum_comm]
 
 lemma rowSubst_rowSubst z' f : rowSubst z (rowSubst (n' := n'') z' f) =
-  rowSubst (fun τ ↦ z' τ * z τ) f := by simp [bind₁_bind₁, mul_smul, sum_smul, @sum_comm (n' _)]
+  rowSubst (fun τ ↦ z' τ * z τ) f := by
+  simp [MvPolynomial.comp_aeval_apply, mul_smul, sum_smul, @sum_comm (n' _)]
 
 @[simp] lemma rowSubst_one (f : MatrixPoly (Sigma n) R) : rowSubst (fun _ ↦ 1) f = f := by
   simpa [rowSubst] using MvPolynomial.aeval_X_left_apply f
