@@ -167,7 +167,9 @@ abbrev HasFewCocycles := .card (trivialisedCocycles X I V) ∈ Set.Ioc 0 (.card 
 `DiscreteModule.trivialisedCocycles` of A and B that composes both components of a pair of functions
 with u. -/
 def trivialisedCocycles.map (u : A.Hom B) :
-  A.trivialisedCocycles X I →+ B.trivialisedCocycles X I := .mk' (fun p ↦
+  A.trivialisedCocycles X I →+ B.trivialisedCocycles X I := by
+  have hu : Continuous (u : A → B) := continuous_of_discreteTopology
+  exact .mk' (fun p ↦
   ⟨p.1.map (u ∘ ·) (u ∘ ·), p.2.imp (by fun_prop) (by simp_all [← u.isIntertwining])⟩) (by simp)
 
 lemma trivialisedCocycles.card_eq_of_isShortExact (s : A.IsShortExact ι π) :
