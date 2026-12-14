@@ -194,7 +194,13 @@ lemma det_one_sub_smul_eq_prod_roots {n} [Fintype n] (N : Matrix n n ℂ) c : (1
 lemma finsum_image_eq_zero_of_fibers {T C S} (hS : S.Finite) ψ {G : T → ℂ} {F :
   C → ℂ} {D} (h₀ : ∑ᶠ t ∈ S, G t =
   0) (hN : ∀ t ∈ S, F (ψ t) / Nat.card {s ∈ S | ψ s = ψ t} = G t / D) : ∑ᶠ c ∈ ψ '' S, F c = 0 := by
+  have card_fiber (c : C) :
+      ({s | s ∈ S ∧ ψ s = c} : Set T).ncard = (S.filter fun s => ψ s = c).card := by
+    rw [← Set.ncard_coe_finset]
+    congr 1
+    ext
+    simp
   lift S to Finset T using hS; rw_mod_cast [finsum_mem_finset_eq_sum] at *
   rw [S.sum_image', ← S.sum_div, h₀, zero_div D]
   intros; rw [Finset.sum_eq_card_nsmul, nsmul_eq_mul, mul_div_cancel₀] <;>
-    simp_all [← hN, ← Set.ncard_coe_finset, Finset.coe_filter]; tauto
+    simp_all [← hN, ← Set.ncard_coe_finset, Finset.coe_filter, card_fiber]; tauto
