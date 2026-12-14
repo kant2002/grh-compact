@@ -30,8 +30,12 @@ attribute [local instance] ZMod.algebra
 that x^{pⁿ} ≡ x mod w holds for all integers x of F if and only if f divides n. -/
 lemma FinPlace.exists_q_eq_pow (h : ↑p ∈ w.1) : ∃ f, w.q = p ^ f ∧ ∀ n, f ∣ n ↔ ∀ x,
   Ideal.Quotient.mk w.1 x ^ p ^ n = Ideal.Quotient.mk _ x := have := w.charP_quotient h
-  ⟨_, .symm (pow_finrank_eq_natCard p (_ ⧸ w.1)), by simp [AlgHom.ext_iff, mk_surjective.forall,
-    ← orderOf_frobeniusAlgHom, coe_frobeniusAlgHom, orderOf_dvd_iff_pow_eq_one]⟩
+  have hq : Nat.card (𝓞 F ⧸ w.1) = w.q := by
+    change Nat.card (𝓞 F ⧸ w.1) = w.1.absNorm
+    rw [Ideal.absNorm_of_ne_bot w.ne_bot, Submodule.cardQuot_apply]
+  ⟨_, by rw [← hq]; exact (pow_finrank_eq_natCard p (_ ⧸ w.1)).symm,
+    by simp [AlgHom.ext_iff, mk_surjective.forall, ← orderOf_frobeniusAlgHom,
+      coe_frobeniusAlgHom, orderOf_dvd_iff_pow_eq_one]⟩
 
 lemma QuadField.map_sqrtNegDInt_sq :
   φ (sqrtNegDInt d) ^ 2 = -d := by simp [↓← map_pow, sqrtNegDInt_sq]

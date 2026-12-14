@@ -41,7 +41,8 @@ lemma rowSubst_mem_nabla {f} (h : f ∈ nabla R fst l) : rowSubst z f ∈ nabla 
 lemma rowSubst_rowSubst z' f : rowSubst z (rowSubst (n' := n'') z' f) =
   rowSubst (fun τ ↦ z' τ * z τ) f := by simp [bind₁_bind₁, mul_smul, sum_smul, @sum_comm (n' _)]
 
-@[simp] lemma rowSubst_one (f : MatrixPoly (Sigma n) R) : rowSubst (fun _ ↦ 1) f = f := by simp
+@[simp] lemma rowSubst_one (f : MatrixPoly (Sigma n) R) : rowSubst (fun _ ↦ 1) f = f := by
+  simpa [rowSubst] using MvPolynomial.aeval_X_left_apply f
 
 lemma fockPairing_comm : fockPairing R p q = fockPairing R q p := by
   simp [fockPairing, jet_eq_sum]; grind [sum_congr_of_eq_on_inter]
