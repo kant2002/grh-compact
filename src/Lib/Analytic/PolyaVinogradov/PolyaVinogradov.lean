@@ -35,7 +35,7 @@ lemma polya_vinogradov (h : χ ≠ 1) (X : ℕ) : ‖∑ v ∈ Ioc 0 X, χ v‖ 
     split <;> grind [Int.cast_natCast, apply_eq_zero_iff, changeLevel_eq_cast_of_dvd',
       coprime_mul_iff_right, isCoprime_iff_coprime]
   grw [funext e, sum_comm' (t' := r.divisors) (s' := fun e ↦ (Ioc 0 (X / e)).image (e * ·)) (by
-    rintro v ⟨⟩ <;> simp [Nat.dvd_gcd_iff, Nat.le_div_iff_mul_le (by omega),
+    rintro v ⟨⟩ <;> simp [Nat.dvd_gcd_iff, Nat.le_div_iff_mul_le (k := _ + 1) (Nat.add_one_pos _),
       dvd_def (b := v), mul_comm]
     aesop), norm_sum_le, sum_le_card_nsmul _ _ (√M * (1 + .log q)) fun d he ↦ ?_, card_le_card
     (t := Ioc 0 r.sqrt ∪ (Ioc 0 r.sqrt).image (r / ·)) fun d he ↦ ?_, card_union_le,

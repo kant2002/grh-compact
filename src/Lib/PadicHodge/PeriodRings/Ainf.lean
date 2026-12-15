@@ -17,7 +17,7 @@ lemma mk_complex_eq_mk_padicAlgCl {p} [Fact p.Prime] : #ℂ = #(PadicAlgCl p) :=
   (continuum_le_cardinal_of_module ℚ_[p] _).antisymm ((Algebra.IsAlgebraic.cardinalMk_le_max ℚ_[p]
   _).trans (by
     have h₁ : #(ℚ_[p]) ≤ #(PadicSeq p) := mk_quotient_le
-    have h₂ : #(PadicSeq p) ≤ #(ℕ → ℚ) := mk_set_le _
+    have h₂ : #(PadicSeq p) ≤ #(ℕ → ℚ) := mk_subtype_le _
     have h₃ : #(ℕ → ℚ) = 𝔠 := by
       calc
         #(ℕ → ℚ) = #ℚ ^ #ℕ := by rw [mk_pi, prod_const']

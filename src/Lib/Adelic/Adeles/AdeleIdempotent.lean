@@ -70,7 +70,7 @@ noncomputable instance : StarRing (Ô E) := starRing ⟨_, star_mem_Ô⟩
 
 @[simp] lemma q_star : (star w).q = w.q :=
   Nat.card_congr (quotientEquiv w.1 (star w).1 starRingAut
-    (comap_symm starRingAut w.1)).1.symm
+    ((comap_symm (I := w.1) starRingAut).trans (map_coe starRingAut w.1).symm)).1.symm
 
 lemma star_idem S : star (idem S : 𝔸f E) = idem (star ⁻¹' S) := by aesop
 
