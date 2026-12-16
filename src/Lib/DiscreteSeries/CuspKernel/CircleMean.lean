@@ -147,9 +147,12 @@ lemma integral_idem_mul_eq_zero [IsTopologicalGroup G] [SecondCountableTopology 
           (norm_le_of_nonempty.2 fun x => .trans
             (b := ‖T (m * f - m x • f) x‖)
             (by simpa [(congr($h) : T (m * f) = 0), m] using congr(‖$k x‖).ge)
-            (by aesop (add simp [T, mul_assoc, norm_mul, hl, m]))))))
-  have hTf_mem : T f ∈ p := by
-    aesop (add simp [T, V, hP, hN])
+            (by
+              rw [← mul_div, mul_right_comm, ← integral_const_mul]
+              apply norm_integral_le_of_norm_le; fun_prop; simp [← sub_mul, m]
+              grw [(lipschitzWith_circleMap 0 1).norm_sub_le, ← hl]
+              simp [field, ← sub_mul])))))
+  have hTf_mem : T f ∈ p := ⟨V f, by simp_all [T]⟩
   have hSn : S^[n] ⟨T f, hTf_mem⟩ = S^[n] 0 :=
     (this _ ⟨T f, hTf_mem⟩).trans
       (iterate_map_zero (S : p →+ p) n).symm
