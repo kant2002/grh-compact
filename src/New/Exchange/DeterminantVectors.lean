@@ -106,7 +106,7 @@ lemma surjOn_cone_integral_detVectors β z (hz : 1 ≤ z) (hn : card n' = 2 * (k
       principalMinor (posCoordMatrix s' t' G u w)ᴴ (t' · = σ) * principalMinor (g w) (t' · = σ) by
       rw [← principalMinor_mul (by clear * - h; grind [mem_blockDiagAlg])]
       simp [f, principalMinor, eval_rename, RingHom.map_det, d]; congr!; ext
-      simp +contextual [posProj, mul_apply, vecToMat, toSquareBlockProp, apply_dite (eval _),
+      simp +contextual [posProj, Matrix.mul_apply, vecToMat, toSquareBlockProp, apply_dite (eval _),
         sum_mul, holCoord_eq, @sum_comm n', mul_sum, ite_sum_zero, -sum_ite_irrel]
       clear * - h; grind [mem_blockDiagAlg]]; ring
   have H x := by simpa using K x 1
@@ -132,7 +132,7 @@ lemma surjOn_cone_integral_detVectors β z (hz : 1 ≤ z) (hn : card n' = 2 * (k
   rw [(?_ : posCoordMatrix _ _ G _ w =
     P * (scalar (Unit ⊕ Unit) (q.2.1 w)).fromBlocks 0 0 (posCoordMatrix s t F u w) * Pᴴ)]
   fin_cases σ <;> simp [↓principalMinor_sign_eq_det, principalMinor_eq_det, ← posProj.eq_1,
-    posProj_eq, mul_apply, sub_eq_add_neg, this, ← (signMatrix _).mul_assoc P, ← this.1.elim
+    posProj_eq, Matrix.mul_apply, sub_eq_add_neg, this, ← (signMatrix _).mul_assoc P, ← this.1.elim
     det_conj_of_mul_eq_one, ↓(det_classical _).symm.trans (det_fin_two _), ← fromBlocks_one',
     ← Pᴴ.mul_assoc P, fromBlocks_add, fromBlocks_neg, ← det_submatrix_equiv_self (.ofBijective
     ![.inl (), Sum.inr ()] (by open Calc in decide +kernel)), fromBlocks_smul] <;> ring_nf <;> simp
@@ -140,5 +140,5 @@ lemma surjOn_cone_integral_detVectors β z (hz : 1 ≤ z) (hn : card n' = 2 * (k
   simp_rw [posCoordMatrix, a₁, map_add, IsAdapted.mixedModel, realVec_realMatrix_mulVec, l.2,
     fromCols_inj l.1]
   cases β <;> simp [kronecker_mulVec_eq_matToVec, ← Pi.zero_def, ← matToVec_add, Function.comp_def,
-    mk_zero_zero, G] <;> ext <;> simp [↓← (vecToMat _).mul_assoc, mul_apply, P,
+    mk_zero_zero, G] <;> ext <;> simp [↓← (vecToMat _).mul_assoc, Matrix.mul_apply, P,
     vecToMat, -Matrix.mul_assoc, field] <;> ring

@@ -101,5 +101,5 @@ lemma Data.lineMultiplier_integral_and_small : ∃ c ≠ (0 : ℂ), ∀ i ϑ h, 
   simp [← modKernelBilin_apply, ← map_det, mul_pow, ← card_detIndex_add_bigCharExp,
     add_assoc, -card_sum, ← mapMatrix_apply]
   field_simp [prod_ne_zero_iff]
-  ext τ (k | k) x (y | y | y | y) <;> simp [U.sum, detRows, mul_apply,
+  ext τ (k | k) x (y | y | y | y) <;> simp [U.sum, detRows, Matrix.mul_apply,
     inclMatrix] <;> split <;> simp [eq_comm]

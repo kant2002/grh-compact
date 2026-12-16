@@ -70,7 +70,7 @@ lemma termsOver.inv : γ ∈ S.termsOver c s c' → γ⁻¹ ∈ S.termsOver c' s
 
 @[local simp] lemma simpleRootSum_adelicToFin : simpleRootSum (S.adelicToFin u) =
   (simpleRootSum u).2 := by
-  simp [-sum_add_distrib, simpleRootSum, snd_sum, adelicToFin, besselLatticeBasis, mul_apply,
+  simp [-sum_add_distrib, simpleRootSum, snd_sum, adelicToFin, besselLatticeBasis, Matrix.mul_apply,
     U.map]; congr with a
   refine a.succ.lastCases ?_ ?_ <;> simp
 

@@ -76,7 +76,7 @@ lemma stdClassSum_period_eq_zero (ε : N ⊕ l ≃ n) {κ Y e'} hY (C : _ →ₗ
   let φ j := (O.W.hom (stdSpace ..)).boxProd (homSigns_sum_target (e := ε) (by simp)) v (modDatum
     O.W (stdSpace ..) 𝔪 Ψ (polyVector _ (fockLetters O.signs O.ord (-1) (nablaBasis ℂ _ κ j))))
   have hφ j : projOn _ O.places.conjClosureᶜ (φ j) = φ j := by erw [← boxProd_projOn,
-    projOn_ϱ _ (by simp [matToVec, vecToMat, realVec, mul_apply, snd_sum]), projOn_vacElem,
+    projOn_ϱ _ (by simp [matToVec, vecToMat, realVec, Matrix.mul_apply, snd_sum]), projOn_vacElem,
     projOn_integrated, projOn_name_vacElem _ (by clear * - h𝔪; grind)]; rfl
   let L j := gramForm (C (Pi.single j 1))
   have Y j := (isAutomorphic_star_algFormCoeff (L j) Ξ).comp_mul_right (1, x * A)

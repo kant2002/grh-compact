@@ -40,9 +40,9 @@ lemma norm_schur_inv_cols_le_weylGauge (L : DividedLattice O) {κ h v g S} {f : 
     (reduction_levelModulus_eq_zero_iff.1 (?_ : (O.levelModulus 1 false).reduction ((∑ c,
     ⟨_, L.integral i (f c)⟩ * ⟨_, k.2.isIntMatrix c j⟩) * ite (j ∈ S) ↑M 1) = 0))]
   erw [mulVec_mulVec, mulVec_mulVec, hl.schur_mul_schur,
-    hl.schur_mul_schur]; congr! 5; ext; erw [mul_apply, mul_apply]
+    hl.schur_mul_schur]; congr! 5; ext; erw [Matrix.mul_apply, Matrix.mul_apply]
   swap; split; simp_all [← Quotient.eq_zero_iff_mem]
-  simp_all [mul_apply, DividedLattice.reducedInverse, reductionK₀, ← map_mul, ← map_sum,
+  simp_all [Matrix.mul_apply, DividedLattice.reducedInverse, reductionK₀, ← map_mul, ← map_sum,
     reduction_levelModulus_eq_zero_iff, sq, mul_assoc]
   all_goals simp +contextual [schur_diagonal, piecewise, diagonal_apply, apply_ite (GE.ge _),
     apply_ite, prod_pow_eq_pow_sum, ← inv_pow, mul_assoc, ← mul_sum]

@@ -87,13 +87,11 @@ lemma volume_inter_slab_eq_signed_sum {v : Fin (m + 1) → _} (hP : 1 < P) D {Ω
     simpa [← det_toMatrix' (_ - _), toMatrix'_comp, det_one_sub_mul_comm B.toMatrix', field, G]
       using congr(($(show permStep v P σ * G = (permStep v 1 1 - permStep v 0 1) * G * (P • 1 -
       .pi fun x ↦ x.2.cases 0 (proj ⟨x.1, ·.castSucc⟩)) * (1 - B ∘ₗ A) by
+      have hP0 : P ≠ 0 := (zero_lt_one.trans hP).ne'
       ext x ⟨b, j⟩
-      cases j using lastCases with
-      | cast j =>
-          simp +zetaDelta [← succ_last, partialProd_succ, permMatrix_mulVec, permStep_apply]
-      | last =>
-          simp +zetaDelta [← succ_last, partialProd_succ, permMatrix_mulVec, permStep_apply] <;>
-            simp only [← Perm.mul_apply, ← partialProd_succ])).det)⟩
+      cases j using lastCases <;>
+      simp +zetaDelta [← succ_last, partialProd_succ, permMatrix_mulVec, permStep_apply] <;>
+      grind)).det)⟩
   have e ν : ∑ τ, (S 1 τ Ω).indicator (fun _ ↦ 1) ν =
       ∑ σ, (S σ 1 univ).indicator (fun _ ↦ ((List.ofFn σ).prod.sign : ℝ)) ν := ?_
   · simpa [↓integral_finsetSum, integrable_indicator_iff, fun σ ↦

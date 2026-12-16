@@ -75,7 +75,7 @@ lemma differentiableAt_sectionMatrix_uncurry (o : W ∈ openCell) :
   have : ∀ i j, Differentiable ℂ (@diagLast 𝔰 · i j) := by simp [diagonal, eq_comm]
   have := mul_lt_mul'' h.2 o.2
   simp_all only [uncurry, sectionMatrix, sectionFrame, sectionCoeff, invCorner,
-    nonsing_inv_eq_ringInverse, mul_apply,
+    nonsing_inv_eq_ringInverse, Matrix.mul_apply,
     Matrix.add_apply, sub_eq_add_neg, Matrix.neg_apply]; fun_prop (disch := simp_all)
 
 lemma cornerDefect_pos : 0 < cornerDefect Z := by aesop

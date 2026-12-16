@@ -94,7 +94,7 @@ lemma measurableSet_vecsOfSize {n} [Fintype n] :
 
 lemma mem_vecsOfSize_of_floorBasis_mulVec {x} (h : F.floorBasis b *ᵥ x ∈ Γ.vecsOfSize j) :
   x ∈ Γ.vecsOfSize (j + 4) := by
-  have := ((by simp [HasMatSize, floorBasis, mul_apply, -ite_mul, sum_boole_mul, -star_sum,
+  have := ((by simp [HasMatSize, floorBasis, Matrix.mul_apply, -ite_mul, sum_boole_mul, -star_sum,
     Γ.data_mem_ofSize.2.1 _] : Γ.HasMatSize 1 (F.floorBasis b)ᴴ).mul Γ.gram_mem_ofSize.1).mulVec h
   simp_all +arith [gram_floorBasis, dotProduct]
 

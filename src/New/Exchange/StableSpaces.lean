@@ -77,7 +77,7 @@ lemma IntegralFrame.partner_mem_of_unimodular_vanishing {ψ} {M : Submodule ℂ 
   obtain := (matrix_gauss_sum hφ u (η ·.det) (by simp)).1 (of (π ⟨_, i · ·⟩)), d (det (of (⟨_, i ·
     ·⟩))), isPrimitiveMatrix_of_stdColDatum_ne_zero (χ := χ) .one T, (e <| trace <|
     of (⟨_, i · ·⟩) * l ·)
-  simp_all [matrixFourier, trace, mul_apply, det_apply', η.inv_apply_eq_inv, IsIntMatrix]
+  simp_all [matrixFourier, trace, Matrix.mul_apply, det_apply', η.inv_apply_eq_inv, IsIntMatrix]
   simp_intro r hr
   obtain ⟨_, g, i, k, _⟩ := d (l r).det, show IsIntMatrix O ((l r).map (·.1)) by
     simp [IsIntMatrix], isIntMatrix_of_stdColDatum_ne_zero aK' hr.2

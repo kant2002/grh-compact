@@ -127,7 +127,7 @@ lemma modKernel_embFin_mul [WeilData E]
 lemma sum_mem_integralAbove γ g {p γ' g'} (h : (stdSpace E L).embFin γ * g ∈ integralAbove L p)
   (h' : stdEmbFin γ' * g' ∈ integralAbove N p) : stdEmbFin (U.blockSumOne (γ, γ')) * U.blockSumOne
   (g, g') ∈ integralAbove _ p := have := stdSpace_embFin (U.blockSumOne (γ, γ'))
-  by simp_all [mem_localLevel, Gf.atPlace, mem_intGL, mul_apply, U.sum, ← map_inv]
+  by simp_all [mem_localLevel, Gf.atPlace, mem_intGL, Matrix.mul_apply, U.sum, ← map_inv]
 
 variable {E : Type} {r n} [Field E] [CMType E] [Fintype r]
   [Fintype n] {O : AuxPair E r n} (h : Gf E n) {Y : ∀ i,

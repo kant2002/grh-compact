@@ -99,7 +99,7 @@ lemma exists_GL_last_col_and_row {R} [CommRing R] : ∃ k : _ → GL (n ⊕ _) R
   IsUnit (y (.inr ())) → (k y).1.col (.inr
   ()) = y ∧ (k y).1.row (.inr ()) = y := ⟨fun y ↦ let C := updateCol 1 (.inr ()) y
   if h : IsUnit (y (.inr ())) then mk'' (h.unit⁻¹ • C * Cᵀ) (by simpa [C, ← cramer_apply]) else 1,
-    by simp_all [funext_iff, mul_apply, ↓inv_smul_eq_iff, mul_comm]⟩
+    by simp_all [funext_iff, Matrix.mul_apply, ↓inv_smul_eq_iff, mul_comm]⟩
 
 /-- The operator π(u₀) ∑_y `IsSplitLevel.psiN`(y_last) π(κ_y), over y mod N with unit last entry,
 κ_y a chosen integral invertible matrix with last row and last column ≡ y. -/

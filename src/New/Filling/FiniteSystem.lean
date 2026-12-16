@@ -214,7 +214,7 @@ lemma sum_blocks_le_topKernel {T₀ : Finset _} {j} [Fintype j] {c c' : j → _}
   obtain ⟨⟨rfl, f⟩, q, e⟩ := by simpa [g, funext_iff] using And.intro e (q.trans q'.symm)
   have x := unitriGroup_inf_floorGroup_last.le (inv_mul_mem_of_orbitPoint_eq (hu i) (hu k)
     (by simpa [funext_iff, Unique.forall_iff, orbitPoint, floorGroup_apply (hu
-    _), e, frameGram, splitGram, mul_apply, middleGram] using (hs k ▸ hs i :)))
+    _), e, frameGram, splitGram, Matrix.mul_apply, middleGram] using (hs k ▸ hs i :)))
   obtain ⟨z, ⟨m⟩⟩ := eq_and_mem_classUnip_of_besselS (mem_unitriGroup_of_mem_floorGroup x)
     (by simpa [termPosition, q, mul_assoc] using
     (hF.mem_principalLevel_iff (x := _⁻¹ * _).2 ⟨mul_mem (inv_mem (ho i)) (ho k), by simpa⟩))

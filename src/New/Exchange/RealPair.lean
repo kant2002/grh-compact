@@ -116,7 +116,7 @@ lemma exists_stdExchange_top {t t'} {W : Space E a t} (D₁ :
   use ((u, 1), q⁻¹, 1); intros
   let x v := (h⁻¹ v).1.1 * x₀ * (u⁻¹ v).1.1 * (‹GL b _›.map (delta% evalInf v)).1
   erw [l (atRealPlace _), l' (cuL.symm (atRealPlace _)), MonoidHom.prod_apply, show atRealPlace _ =
-    x by ext; simp [x, x₀, ↓mul_apply, Prod.fst_sum, U.sum, blockGL], show τ _ x = τ y x by
+    x by ext; simp [x, x₀, ↓Matrix.mul_apply, Prod.fst_sum, U.sum, blockGL], show τ _ x = τ y x by
     by_cases! i : ∀ y, σ (w y x) = 0; simp [τ, i]; congr 1
     simp_rw [← hy, comp_def, z,
       (by simpa only [w, U.gram_invariant] using sσ (subset_closure i.choose_spec) ·

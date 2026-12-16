@@ -175,7 +175,7 @@ lemma exists_projector (hp : ¬IsUnit (T.p : O)) (ha : a + 1 = r.1) {ℓ} θ (e 
       (dvd_sum fun _ _ ↦ .mul_right (dvd_sum fun ν _ ↦ (H β q ν).elim (· ▸ by simp) (And.elim
       (T.pow_dvd_coeff_conj_frobOperator ha i (by lia) (by lia) g (by simp [letterConj, conjSubst,
       linSubst, ← C_mul', map, map_mul,
-      mul_apply, mul_assoc, mul_comm (X _)])) · |>.mul_right _)) _) _))
+      Matrix.mul_apply, mul_assoc, mul_comm (X _)])) · |>.mul_right _)) _) _))
   choose κ h0 h2 h1 h3 using fun P j ↦ exists_mean (twoBlock k r) (T.ι j) T.prime hp (T.o₀ * N)
     (by grind) (D := N * (n * (k * ((ℓ + 2) * T.P ^ ℓ)))) (by grind [card_residueField])
     (T.indexWeight ℓ a r) (P ∨ θ - (2 * c + 1) < ·)
@@ -238,7 +238,7 @@ lemma hasType_twisted_hecke (hp : ¬IsUnit (T.p : O)) {r ℓ κ y z} (big : Heck
     grw [← pow_succ, one_le_two]
     convert univ.dvd_sum fun y _ ↦ hZ' _ (hQ' (Pi.single i 1) y (by bound)) (R' j ⟨y, ·⟩)
     simp [← transpose_eq_one.2 hR', ← (_ ⊗ₖ _).mul_assoc, ← mul_kronecker_mul, w_sq,
-      ← blockDiagonal_mul, mul_apply, diagonal, blockDiagonal_apply, one_apply, mul_assoc, pow_mul])
+      ← blockDiagonal_mul, Matrix.mul_apply, diagonal, blockDiagonal_apply, one_apply, mul_assoc, pow_mul])
       fun v _ _ h x γ hγ β hβ e ↦ by simpa [← pow_succ, pow_dvd_pow_iff T.w_ne_zero hu, c, e,
       mem_span_singleton, Pi.smul_comp, -mulVec] using (Set.mem_of_eq_of_mem (congr($h
       ∘ (x, ·)).symm.trans (by
@@ -257,5 +257,5 @@ lemma hasType_twisted_hecke (hp : ¬IsUnit (T.p : O)) {r ℓ κ y z} (big : Heck
   refine le_sup_of_le_left fun | _, ⟨F, rfl⟩ => ⟨ε ((b ·.2) * F), ?_⟩
   simp [hY]; erw [hj, j']; congr!
   simp [ε, ← J.symm.sum_comp, @sum_prod_type_right _ _ H, ← mulVec_mulVec, sq,
-    mul_apply, blockDiagonal, diagonal, ← w_sq, mul_pow, ite_and]
+    Matrix.mul_apply, blockDiagonal, diagonal, ← w_sq, mul_pow, ite_and]
   congr!; rw [sum_comm_cycle]; clear * - hρ; grind

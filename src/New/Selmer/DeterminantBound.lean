@@ -122,6 +122,6 @@ lemma norm_gram_det_le_of_operators {V W : Type} [AddCommGroup V] [Module ℂ V]
     (fun k ↦ ∑ p, ιℓ (l p k) * (m * d p)) * (of P)ᵀ.map ιℓ) fun a b ↦ by
     convert Subring.sum_mem _ (t := univ) fun p _ ↦ mul_mem (d p).2 (h p a b
       (∑ k, P b k • l p k • ω k) (sum_mem (by bound)) (by simp [← hP, hG]))
-    simpa [mul_apply, diagonal, mul_sum, sum_mul] using sum_comm.trans (by ac_rfl)
+    simpa [Matrix.mul_apply, diagonal, mul_sum, sum_mul] using sum_comm.trans (by ac_rfl)
   grw [det_mul_right_comm, det_mul, det_diagonal, norm_mul, norm_prod, ← hd, ← hl _ _ (hG ..)] at t
-  simpa [det_apply', ← hP, mul_apply, exp_neg, exp_nat_mul, field, mul_comm (P ..)] using t
+  simpa [det_apply', ← hP, Matrix.mul_apply, exp_neg, exp_nat_mul, field, mul_comm (P ..)] using t

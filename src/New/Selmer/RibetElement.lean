@@ -159,7 +159,7 @@ lemma ribet_columns (hc : IsApt V c ϑ) {J' ψ Q} (hq : IsAuxTwist (badPlaces D 
     ((hu x).1.nondeg.exists_conj_of_trace_eq
     (.pi (O'.1.val.mapMatrix.1.1.comp <| blockRep (T ⟨x, h⟩) ·)) (Φ _) (fun y _ H ↦ by
     ext (_ | e) a b
-    simpa [mul_apply, single_apply, ite_and] using congrFun₂ (LinearMap.congr_fun
+    simpa [Matrix.mul_apply, single_apply, ite_and] using congrFun₂ (LinearMap.congr_fun
      (LinearMap.ext_on_range (g := 0) (f := .mulLeftRight _ (y _, y _) ∘ₗ (Algebra.linearMap O'
      _).mapMatrix) (sp _) (congr($(H ·) _))) (.single b a 1)) a b
     with_unfolding_all simpa using! (sum_singleton _ a).symm.trans congr($(H 1) _ a a)) fun g ↦ by

@@ -110,7 +110,7 @@ lemma openCellChart_jacobian {𝔰 : Shape} : ∃ e : _ ≃ₗ[ℝ] _, MeasurePr
   all_goals simp [entrywise, @skewCoords.eq_1 𝔰.BesselIndex, inclMatrix, -re_sum, -im_sum, R,
     skewOfReal,
     sum_univ_castSucc, -Matrix.mul_sub, -Matrix.add_mul]; clear * -; simp [besselTangent,
-    inclMatrix, mul_apply, -map_add] <;> first | (intros; simp [skewOfReal]; grind) |
+    inclMatrix, Matrix.mul_apply, -map_add] <;> first | (intros; simp [skewOfReal]; grind) |
     aesop (add simp skewCoords)
 
 /-- The chart `openCellChart` is injective where Z lies in the open cell. -/

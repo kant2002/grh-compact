@@ -21,6 +21,6 @@ lemma BesselSystem.orthonormal {𝔰 b f} (B : BesselSystem 𝔰 b f) i j :
       simp_all [← mul_conj', trace, integral_finsetSum, PiLp.norm_sq_eq_of_L2, ← ofReal_inj,
     lintegral_enorm_sq _ (a _).memLp_top, ← integral_complex_ofReal]) <;> generalize ⇑(B.W .full) =
     F at *
-  simp (disch := fun_prop) [mul_apply, ↓← integral_const_mul, ← integral_finsetSum, ↓mul_comm]
+  simp (disch := fun_prop) [Matrix.mul_apply, ↓← integral_const_mul, ← integral_finsetSum, ↓mul_comm]
   repeat simp [smul_def, *, mulVec_eq_sum, mul_conj',
     ← Finset.sum_mul, ← mul_assoc, mul_comm, mul_right_comm _ (F _ i)]
