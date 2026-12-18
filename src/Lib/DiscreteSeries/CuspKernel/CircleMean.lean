@@ -140,20 +140,15 @@ lemma integral_idem_mul_eq_zero [IsTopologicalGroup G] [SecondCountableTopology 
     circleMap, mul_left_comm] : SemiconjBy U S (exp ((↑n)⁻¹ * Real.pi * -I) • S)).pow_right
     n).eq, mul_sub, smul_pow, ← exp_natCast_mul, h0.ne', field, mul_two, SameRay.rfl.norm_add] using
     norm_add_le_of_le (norm_mul_le_of_le w (refl ‖S ^ n‖)) (norm_mul_le_of_le le_rfl w)
-  have injS : Function.Injective S := Function.Injective.of_ker S fun ⟨f, k, _⟩ h =>
-    Subtype.ext (norm_le_zero_iff.1
-      (le_imp_le_of_lt_imp_lt (mul_lt_mul_of_pos_right hn)
-        ((le_div_iff₀' (by simpa)).1
-          (norm_le_of_nonempty.2 fun x => .trans
-            (b := ‖T (m * f - m x • f) x‖)
-            (by simpa [(congr($h) : T (m * f) = 0), m] using congr(‖$k x‖).ge)
-            (by aesop (add simp [T, mul_assoc, norm_mul, hl, m]))))))
-  have hTf_mem : T f ∈ p := by
-    aesop (add simp [T, V, hP, hN])
-  have hSn : S^[n] ⟨T f, hTf_mem⟩ = S^[n] 0 :=
-    (this _ ⟨T f, hTf_mem⟩).trans
-      (iterate_map_zero (S : p →+ p) n).symm
-  exact congr($(Function.Injective.iterate injS n hSn)).1 x
+  refine congr($((Function.Injective.of_ker S fun ⟨f, k, _⟩ h ↦ Subtype.ext (norm_le_zero_iff.1
+    (le_imp_le_of_lt_imp_lt (mul_lt_mul_of_pos_right hn) ((le_div_iff₀' (by simpa)).1
+    (norm_le_of_nonempty.2 fun x ↦ .trans (b := ‖T (m * f - m x • f) x‖) ?_ ?_))))).iterate _ ((this
+    _ ⟨V f, by simp_all [T]⟩).trans (iterate_map_zero ..).symm)).1 x)
+  simpa [(congr($h) : T (m * f) = 0), m] using congr(‖$k x‖).ge
+  rw [← mul_div, mul_right_comm, ← integral_const_mul]
+  apply norm_integral_le_of_norm_le; fun_prop; simp [← sub_mul, m]
+  grw [(lipschitzWith_circleMap 0 1).norm_sub_le, ← hl]
+  simp [field, ← sub_mul]
 
 /-- Let T_θ, θ on the circle, be a jointly measurable family of maps preserving an s-finite
 measure μ. If f is integrable and the mean over θ of f(T_θ x) is g(x) for every x, then ∫ f

@@ -227,9 +227,11 @@ lemma isDisintegration_quadricMeasure (hT : Tᴴ = T) :
     (lintegral_mono_ae (B _))⟩
   grw [← setLIntegral_eq_of_support_subset (s := (flatChart T Γ ⟨p, ·⟩) ⁻¹' tsupport f) fun _ h ↦
     subset_closure (by tauto), le_ciSup (s.isCompact_range c).bddAbove, setLIntegral_const]
-  exact mul_right_mono (le_indicator_apply (fun _ ↦ skewMeasure_le_of_sub_mem h.unit (fun _ h _ k ↦
-    .intro ((_, _), _, _) ⟨⟨h, k⟩, by simp; ring⟩) ((mul_le_mul' (e _) d.le).trans (by
-    simp [← enorm_pow, mul_pow]))) fun n ↦ (skewMeasure.mono_null (by aesop) skewMeasure.empty).le)
+  refine mul_right_mono (le_indicator_apply (fun _ ↦ ?_) fun n ↦
+    (skewMeasure.mono_null (by aesop) skewMeasure.empty).le)
+  refine skewMeasure_le_of_sub_mem h.unit ?_
+    ((mul_le_mul' (e _) d.le).trans (by simp [← eNorm_pow, mul_pow]))
+  exact fun _ h _ k ↦ (Set.mem_image _ _ _).2 ⟨((_, _), _, _), ⟨h, k⟩, by simp; ring⟩
   erw [lintegral_lintegral_swap, ← measurePreserving_pair_sumElim.lintegral_comp,
     lintegral_prod_symm, lintegral_congr_of_ae_imp u] <;> try fun_prop
   rintro ⟨_, w⟩ ⟨t, rfl⟩

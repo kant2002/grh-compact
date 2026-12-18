@@ -166,9 +166,9 @@ R, and Λ = 2/md(α). -/
   have w t (a : t ∈ intVectors R _) : Y *ᵥ t ∈ W := by
     have z a j := z a (σ (inr j)) (by simp)
     have r := hx.1.isIntMatrix_inv.mul (N :=
-      F.orthonormalPart * Y) (by simp [mul_apply, G.1 _, Y, hV.isIntMatrix _])
+      F.orthonormalPart * Y) (by simp [Matrix.mul_apply, G.1 _, Y, hV.isIntMatrix _])
     have : (u⁻¹.1.1 - 1) * N * Y = 0 := Matrix.ext (Sum.rec (z <| inr <| inr ·) fun i j ↦ by
-      rw [Matrix.mul_assoc, mul_apply]
+      rw [Matrix.mul_assoc, Matrix.mul_apply]
       simp [apply_inr_of_mem_besselU (inv_mem hu), -Subgroup.coe_inv, -InvMemClass.coe_inv,
         fun a ↦ show (N * Y) (eStar a) j = 0 from z (inr (inl a)) j])
     simp [N] at this

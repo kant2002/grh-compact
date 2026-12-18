@@ -106,11 +106,17 @@ lemma isApproximatingMonoid_of_mem_closure (hf : f ≠ 0) (h : f ∈ uniformClos
   ∀ i, T (y i) = p.2 i • y i) → p ∈ N := (Function.ne_iff.1 hf).elim fun z (o : _ ≠ 0) ↦ by
   choose s a y b using Subtype.forall'.1 (by
     simpa [mem_span_set', mem_uniformClosure, ↓← Pi.sub_apply] using smul_mem _ (f z)⁻¹ h)
-  refine ⟨s, _, .topologicalClosure ⟨⟨_, (·.rec fun T _ ↦ .imp' (· * T) (by simp_all [mul_smul]))⟩,
-    .intro 1 (by simp)⟩, ⟨isClosed_closure, tendstoUniformly_iff.2 (eventually_lt_atBot ⟨·, ·⟩
+  refine ⟨s, _, .topologicalClosure ⟨⟨{p | ∃ T : End K (ι → K), (∀ f r, (∀ x, ‖f x‖ ≤ r) → ∀ x,
+    ‖T f x‖ ≤ r) ∧ T f = p.1 • f ∧ ∀ i : Σ η, Fin (s η), T (y i.1 i.2) =
+    p.2 i • (y i.1 i.2 : ι → K)}, ?mul⟩, ?one⟩, ⟨isClosed_closure, tendstoUniformly_iff.2 (eventually_lt_atBot ⟨·, ·⟩
     |>.mono fun η e p ↦ (le_on_closure (by rintro q ⟨T, t, _, v⟩; simpa [v ⟨η, _⟩, *,
     ← dist_eq_norm, mul_comm, ← mul_assoc] using t _ _ (b η) z) ?_ ?_ p.2).trans_lt e)⟩,
-    (·.rec y), subset_closure⟩ <;> fun_prop
+    fun i ↦ y i.1 i.2, subset_closure⟩
+  case mul =>
+    rintro a b ⟨T, _, _, _⟩
+    exact Exists.imp' (· * T) (by simp_all [mul_smul])
+  case one => exact ⟨1, by simp⟩
+  all_goals fun_prop
 
 attribute [local simp] Multiset.esymm det_apply DFunLike.ext_iff Finsupp.sum lift_apply
   Function.comp_def mul_assoc Prod.fst_prod Prod.snd_prod eval_monomial mul_sum Finsupp.prod
@@ -194,5 +200,15 @@ lemma finsum_image_eq_zero_of_fibers {T C S} (hS : S.Finite) ψ {G : T → ℂ} 
   C → ℂ} {D} (h₀ : ∑ᶠ t ∈ S, G t =
   0) (hN : ∀ t ∈ S, F (ψ t) / Nat.card {s ∈ S | ψ s = ψ t} = G t / D) : ∑ᶠ c ∈ ψ '' S, F c = 0 := by
   lift S to Finset T using hS; rw_mod_cast [finsum_mem_finset_eq_sum] at *
+  have card_fiber (c : C) :
+      ({s | s ∈ (S : Set T) ∧ ψ s = c} : Set T).ncard = (S.filter fun s => ψ s = c).card := by
+    rw [← Set.ncard_coe_finset]
+    congr 1
+    ext
+    simp
   rw [S.sum_image', ← S.sum_div, h₀, zero_div D]
-  intros; rw [Finset.sum_eq_card_nsmul, nsmul_eq_mul, mul_div_cancel₀] <;> simp_all [← hN]; tauto
+  intros; rw [Finset.sum_eq_card_nsmul, nsmul_eq_mul, mul_div_cancel₀] <;>
+    simp_all [← hN, ← Set.ncard_coe_finset, Finset.coe_filter, card_fiber]
+  all_goals first
+    | exact ⟨⟨_, ‹_›, rfl⟩, S.finite_toSet.subset fun _ h ↦ h.1⟩
+    | tauto

@@ -81,7 +81,7 @@ lemma exists_toPlaces_eq y : ∃ x, S.toPlaces T x = y ∧ S.IsIntegralOff T x �
     unitsMapNonUnital ⟨⟨(Matrix.map · (adeleOfLocal T)), by simp⟩, by simp, by aesop⟩
   ⟨⟨f y, have ⟨z, k⟩ := add_left_surjective 1 y.1.1
     by simpa [mem_U, ← k, ← S.map_splitGram_latMiddle (evalPlaces T), mul_add, add_mul, add_assoc,
-      f, ← ext_iff, mul_apply, adeleOfLocal_evalPlaces_mul, adeleOfLocal_star,
+      f, ← ext_iff, Matrix.mul_apply, adeleOfLocal_evalPlaces_mul, adeleOfLocal_star,
       mul_comm (star _), -Fintype.sum_sum_type] using! congr(Matrix.map $(mem_U.1 y.2) (adeleOfLocal
       T))⟩, by ext : 3; show evalPlaces T (_ + adeleOfLocal T _) = _; simp, mem_intGL.2
     (by constructor <;> exact IsIntMatrix.one.add fun _ _ ↦ adeleOfLocal_mem_integralOff T _), by

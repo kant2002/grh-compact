@@ -51,7 +51,7 @@ funext i j ⟨u, h⟩
 simpa [lCoord.eq_1 D, componentsAt, adaptedFrame, 𝔠.star_notMem, *, ↓mat_preserves_stdForm] using
   congr((($wᴴ * stdForm E r * g.mat) i j).2 u)
 simp [*, ← Matrix.map_mul, ← mat_mul, ← (mat _).mul_assoc]
-simpa [k, trace, mul_apply, comp_kAdelic] using ((l _ a).2 ((fromCols 0 z).fromRows 0)).2
+simpa [k, trace, Matrix.mul_apply, comp_kAdelic] using ((l _ a).2 ((fromCols 0 z).fromRows 0)).2
 let τ := (invDifferentIdele E)⁻¹ • (GeneralLinearGroup.mkOfDetNeZero T d).map toAdele
 obtain ⟨hτ, l, z, q, g, rfl, o⟩ := (by simp [*, τ] : τ.1ᴴ = τ), D.exists_eq_radicalElt_mul_levi v
 have i {M N : Matrix b ..} (hN : Nᴴ = N) (a : IsIntMatrix (closureIntegers _) M) (c :

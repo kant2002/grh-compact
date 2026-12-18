@@ -139,7 +139,11 @@ lemma polyAction_polyOfCoeffs F : T.polyAction g (polyOfCoeffs F) =
   simpa [monomial_eq, coeff_map, -univ_eq_attach] using congr(∑ α, F α • ∏ s, rename (·, s)
     $(sum_monomials_eq_of_isHomogeneous ((α s).isHomogeneous_linSubst (T.letterMatrix s g)))).symm
 
-lemma letterRep_map : (T.map φ).letterRep n g = (T.letterRep n g).map φ := by aesop
+lemma letterMatrix_map : (T.map φ).letterMatrix s g = (T.letterMatrix s g).map φ := by
+  simp [letterMatrix, map]
+
+lemma letterRep_map : (T.map φ).letterRep n g = (T.letterRep n g).map φ := by
+  simp_rw [letterRep_apply, letterMatrix_map, symPowMatrix_map, kroneckerPi_map]
 
 @[simp] lemma one_add_val_sub_one_sub : 1 + (s - 1 - i).val = ite (s = i) N (s - i).val := by
   zify; simp [sub_right_comm, ZMod.cast_sub_one]

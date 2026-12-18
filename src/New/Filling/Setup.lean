@@ -374,7 +374,7 @@ lemma abs_kappa_eq : |S.kappa v| = S.g * ‖Φ v S.ϖ‖ / (2 * π) :=
 
 @[simp] lemma realFrameGram_ratToInf : ∀ a b, realFrameGram (S.ratToInf γ v) a b =
   ↑(S.kappa v ^ (𝔰.ϱ - a) * S.kappa v ^ (𝔰.ϱ - b) /
-  S.N) * Φ v (S.frameProducts γ a b) := by simp [frameGram, mul_apply, basisScale, ← ofReal_pow]
+  S.N) * Φ v (S.frameProducts γ a b) := by simp [frameGram, Matrix.mul_apply, basisScale, ← ofReal_pow]
 
 lemma det_submatrix_realFrameGram_ratToInf {n} [Fintype n] (e : n → _) :
   ((realFrameGram (S.ratToInf γ v)).submatrix e e).det = (∏ a, delta% S.frameScaleSq v (e a)) * Φ v

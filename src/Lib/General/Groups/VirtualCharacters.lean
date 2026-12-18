@@ -20,9 +20,16 @@ def virtualChars := (span S {f | @IsChar G _ f}).toSubalgebra (subset_span (isCh
   (BilinMap.apply_apply_mem_of_mem_span _ _ _ (.mul ..) fun _ a _ b ↦ subset_span (a.mul b))
 
 /-- A function on a group G in the ℕ-span of the characters of G is itself a character. -/
-lemma isChar_of_mem_virtualChars (h : f ∈ virtualChars ℕ G) : IsChar f := (span_nat_eq ⟨⟨IsChar,
-  fun ⟨ρ, a⟩ ⟨σ, b⟩ ↦ ⟨.of (.prod ρ.ρ σ.ρ), a ▸ b ▸ by ext; apply trace_prodMap'⟩⟩,
-  ⟨default, 1⟩, by ext; apply map_zero⟩).le h
+lemma isChar_of_mem_virtualChars (h : f ∈ virtualChars ℕ G) : IsChar f := by
+  let chars : AddSubmonoid (G → ℂ) := {
+    carrier := {f | IsChar f}
+    zero_mem' := ⟨.of (Representation.trivial ℂ G PUnit), funext fun g ↦ by
+      show LinearMap.trace ℂ PUnit (Representation.trivial ℂ G PUnit g) = 0
+      rw [Subsingleton.elim (Representation.trivial ℂ G PUnit g) 0, map_zero]⟩
+    add_mem' := fun ⟨ρ, a⟩ ⟨σ, b⟩ ↦
+      ⟨.of (.prod ρ.ρ σ.ρ), a ▸ b ▸ by ext; apply trace_prodMap'⟩
+  }
+  exact (span_nat_eq chars).le h
 
 variable [Finite G] (h : IsChar χ) (v : f ∈ _root_.virtualChars S G) {H} [Group H]
 include h
@@ -71,7 +78,8 @@ omit h
 
 omit [Finite G] in
 lemma comp_mem_virtualChars [Finite H] (p : H →* G) : f ∘ p ∈ virtualChars S H :=
-  mapsTo_span (f := funLeft ..) (fun _ ↦ (·.comp p)) v
+  mapsTo_span (f := funLeft ..) (s := {f | IsChar f}) (t := {f | IsChar f})
+    (fun _ hχ ↦ (hχ : IsChar _).comp p) v
 
 omit [Finite G] in
 lemma isClassFunction_of_mem_virtualChars : IsClassFunction f := by induction v using

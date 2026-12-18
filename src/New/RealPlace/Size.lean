@@ -30,7 +30,7 @@ noncomputable def weylRatio j p q := (weylElem j q)⁻¹ * (weylElem j p : T.G)
 
 lemma coe_weylRatio : (weylRatio j p q : T.G).1.1 = diagonal fun i ↦ ite (floorOf i < j ⊓ 𝔰.ϱ) (ite
     (level i < 𝔰.ϱ) (p (floorOf i) / q (floorOf i)).1 (star (q (floorOf i) / p (floorOf i)).1))
-  1 := by ext; simp [weylRatio, weylElem, mul_apply, diagonal, weylOn,
+  1 := by ext; simp [weylRatio, weylElem, Matrix.mul_apply, diagonal, weylOn,
   division_def]; grind [oppositeIndex_spec]
 
 lemma weylRatio_inv : (weylRatio j p q : T.G)⁻¹ = weylRatio j q p := rfl
@@ -141,8 +141,9 @@ lemma minor_mul_dual_mem_ofSize [IsHermUnit T.splitGram]
     (y _ · · |>.trans (by simp))) (ext fun b d ↦ .symm (sum_of_injective _
     (inl_injective.comp (castLE_injective a.2)) _ _ (fun m _ ↦ by dsimp; erw [y] <;> revert m <;>
     simp [Fin.exists_iff] <;> grind) fun _ ↦ rfl)), det_of_isLowerTriangular _ fun b
-    d ↦ by simp [mul_apply, *]; grind [unitriGroup_dual_row, one_apply_ne]]
-  simp +contextual [prod_univ_castSucc, prod_range, unitriGroup_dual_row h.1, ha.le, mul_apply, *]
+    d ↦ by simp [Matrix.mul_apply, *]; grind [unitriGroup_dual_row, one_apply_ne]]
+  simp +contextual [prod_univ_castSucc, prod_range, unitriGroup_dual_row h.1, ha.le,
+    Matrix.mul_apply, *]
   ac_rfl)
 
 /-- Let K consist of elements of size 1 and j ≤ ϱ. If sg ∈ K for an s in Q_j and Q_j w_p⁻¹g

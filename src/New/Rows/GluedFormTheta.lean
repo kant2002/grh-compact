@@ -182,7 +182,7 @@ lemma DividedLattice.reduceAt_conj_eq_one j (t : O.chosenModulusSq.reductionK₀
       mul_assoc, v_inv, apply_ite star, @eq_comm n]
   have G a b : O.genIdele⁻¹ * ((L.γ⁻¹ * j * L.γ).1.1 - 1) a b ∈ Ô E := by
     rw [(by simp [mul_sub, sub_mul] : _ - 1 = L.γ⁻¹.1.1 * (j.1.1.1 - 1) * L.γ.1.1)]
-    simpa [mul_apply, sum_mul, mul_sum, sq, mul_assoc, mul_left_comm, ← Units.coe_star,
+    simpa [Matrix.mul_apply, sum_mul, mul_sum, sq, mul_assoc, mul_left_comm, ← Units.coe_star,
       -Units.coe_star_inv] using sum_mem fun d _ ↦ sum_mem fun c _ ↦ mul_mem (mul_mem
       (L.integral a c) (H c d)) (star_mem_Ô (U.inv_val_eq_conjTranspose L.γ ▸ L.integral b d :))
   ⟨mem_Kf.2 (by simpa [sub_eq_add_neg, add_mem_cancel_right,
@@ -251,7 +251,7 @@ omit [Fintype a] in
 lemma DividedSplitting.exists_congruenceGroup_inv_eq_one_sub {Y} (h : V.genResidue • Y = 0) : ∃ A :
     V.congruenceGroup, A⁻¹.1.1 = 1 - Y := (IsNilpotent.isUnit_one_sub ⟨2,
   by choose X e using (reduction_surjective _ <| Y · ·)
-     simp_all [-e, ← e, ↓← ext_iff, mul_apply, sq, ← map_mul, ↓reduction_levelModulus_eq_zero_iff,
+     simp_all [-e, ← e, ↓← ext_iff, Matrix.mul_apply, sq, ← map_mul, ↓reduction_levelModulus_eq_zero_iff,
        mul_mul_mul_comm, mul_mem,
        Finset.sum_eq_zero]⟩).elim (⟨⟨·, show _ * _ = _ by simp [*, smul_sub]⟩⁻¹, ·⟩)
 
@@ -275,7 +275,7 @@ lemma DividedSplitting.exists_isGlued : ∃ L, V.IsGlued s L := by
     ((isValuationPair_resRing _).exists_mul_clear_cols s V.dividedEmb).imp fun K h ↦ ?_⟩
   · split_ifs with h <;> simp [h]
     have ⟨Y, f⟩ := V.exists_congruenceGroup_inv_eq_one_sub (Y := 1 - x.submatrix O.incl id)
-      (Matrix.ext (by simpa [e, ← V.ε_ι, apply_ite, mul_apply, inclMatrix, diagonal_apply,
+      (Matrix.ext (by simpa [e, ← V.ε_ι, apply_ite, Matrix.mul_apply, inclMatrix, diagonal_apply,
       mul_sub, reindex_equiv V.ε] using congrFun₂ h.symm <| O.incl ·))
     simp at f; rw [← f]; norm_cast; simp
   · erw [show ∀ X Y : Matrix N r O.chosenModulusSq.ResRing, V.stackOverGenScalar s * X =
@@ -288,9 +288,9 @@ lemma DividedSplitting.exists_isGlued : ∃ L, V.IsGlued s L := by
     simp +contextual [e, entrywise, reindex_equiv V.ε, ← V.ε_ι, inclMatrix,
       apply_ite O.chosenModulusSq.reduction, diagonal_apply, iff_def, sum_mul, sum_comm]
     grind
-  simp [e, ← submatrix_map, reindex_equiv V.ε, mul_apply, -map_apply]
-  simp +contextual [↓← mul_apply (M := D.map _), ← Q, Matrix.mul_assoc, h, mul_sum, ← map_mul, sq,
-    mul_apply (N := fromRows _ _), mul_left_comm V.genResidue, reduction_levelModulus_eq_zero_iff.2,
+  simp [e, ← submatrix_map, reindex_equiv V.ε, Matrix.mul_apply, -map_apply]
+  simp +contextual [↓← Matrix.mul_apply (M := D.map _), ← Q, Matrix.mul_assoc, h, mul_sum, ← map_mul, sq,
+    Matrix.mul_apply (N := fromRows _ _), mul_left_comm V.genResidue, reduction_levelModulus_eq_zero_iff.2,
     mul_assoc, ← mul_assoc V.genResidue]
 
 end
@@ -314,22 +314,22 @@ lemma DividedSplitting.theta_pointForm e v g h :
     pairTheta_mul,
     pairWeil_integrated_fin, pairWeil_name_on (disjoint_places_star _), (_ : detOn _ _ = _)]
   simp [pairTheta, ← V.genResidue_smul_eq_iff, DividedLattice.weilScalar]; congr with y
-  simp [liftFn_apply, vecToMat, ← ext_iff, mul_apply, DividedLattice.reducedInverse, ← map_mul,
+  simp [liftFn_apply, vecToMat, ← ext_iff, Matrix.mul_apply, DividedLattice.reducedInverse, ← map_mul,
     ← map_sum, Matrix.map]
   split <;> rename_i h
   · rw [dite_eq_left]; congr! 8
-    · ext; simp [matToVec, mul_apply, mul_sum]; ring
+    · ext; simp [matToVec, Matrix.mul_apply, mul_sum]; ring
     · congrm ⟦⟨_ * ?_, _⟩⟧
       set_option synthInstance.maxHeartbeats 200000 in
       simpa using! congr($(Matrix.map_mul.trans congr($(atPlace_twistPlace_eq_one
         (inv_mem L.mem_supportedOn) _).1 * _)) _ _)
     simp [idem_mul_mem_Ô]; exact fun a b w
-      m ↦ by simpa [mul_assoc, mul_left_comm, ← mul_sum, matToVec, ← mul_apply, ← Matrix.mul_assoc,
+      m ↦ by simpa [mul_assoc, mul_left_comm, ← mul_sum, matToVec, ← Matrix.mul_apply, ← Matrix.mul_assoc,
       m, genIdele_apply_of_notMem fun ⟨i, e⟩ ↦ (disjoint_places_star _).le_bot ⟨m,
       places_levelModulus.ge ⟨inl i, e⟩⟩] using mem_Ô.1 (sum_mem (t := univ) fun c _ ↦
       mul_mem (star_mem_Ô (U.inv_val_eq_conjTranspose L.γ ▸ L.integral c a :)) (h c b)) w
   split_ifs with _ H; absurd h; peel H
-  simpa [matToVec, mul_assoc, mul_apply, mul_sum, mul_left_comm, inclMatrix, sq,
+  simpa [matToVec, mul_assoc, Matrix.mul_apply, mul_sum, mul_left_comm, inclMatrix, sq,
     reduction_levelModulus_eq_zero_iff.2, ← map_mul,
     reduction_levelModulus_eq_zero_iff, ← map_sum] using congr(V.genResidue * $this)
   all_goals have := L.mem_supportedOn; aesop (add simp [places_levelModulus,

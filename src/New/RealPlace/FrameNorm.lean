@@ -13,13 +13,13 @@ variable {𝔰 : Shape} (a) {y s : 𝔰.G₁} (x y' : 𝔰.G₁) {M} (a' b)
   Continuous (@frameVector 𝔰 · a) := by fun_prop [frameVector]
 
 lemma frameVector_mul (hs : s ∈ besselU0 ⊔ besselH) : frameVector (s * y) = frameVector y := by
-  ext; simp [frameVector, mul_apply, fun i a ↦ by simpa using
+  ext; simp [frameVector, Matrix.mul_apply, fun i a ↦ by simpa using
     (sup_le inf_le_right (comap_mono (by intro _ h i; grind [h i])) (inv_mem hs) i _ ⟨a, rfl⟩)]
 
 lemma frameVector_eq_sum (hs : s ∈ besselU) : frameVector y a = ∑ b,
   frameMatrix s b a • frameVector (s * y) b := by
   ext i
-  simpa [mul_comm (frameMatrix ..), frameVector, mul_apply] using!
+  simpa [mul_comm (frameMatrix ..), frameVector, Matrix.mul_apply] using!
     congrFun₂ (submatrix_mul_besselFrame hs (y⁻¹ * s⁻¹) id) i a
 
 lemma norm_frameVector_le : ‖frameVector y a‖ ≤ ‖y.1.1‖ := by
@@ -28,7 +28,7 @@ lemma norm_frameVector_le : ‖frameVector y a‖ ≤ ‖y.1.1‖ := by
 lemma norm_sum_le_mul_norm_sum_frameVector {ι} [Fintype ι] (e c : ι → _) i :
   ‖∑ a, c a * s.1 i (𝔰.besselFrame (e a))‖ ≤ ‖(s * y).1.1‖ * ‖∑ a, c a • frameVector y (e a)‖ := by
   grw [← l2_opNorm_mulVec, ← PiLp.norm_apply_le _ i]
-  simp [frameVector, mulVec_sum, ← mul_apply, mulVec_apply_eq_sum]
+  simp [frameVector, mulVec_sum, ← Matrix.mul_apply, mulVec_apply_eq_sum]
 
 lemma besselSize_le (hs : s ∈ besselS) : besselSize y ≤ ‖(s * y).1.1‖ + 1 :=
   csInf_le ⟨1, fun _ ↦ by aesop⟩ (by tauto)
@@ -70,7 +70,7 @@ lemma norm_le_of_mem_frameBox (h : x ∈ frameBox M) (h1 : 1 ≤ M) (h' :
     (PiLp.single 2 j (1 : ℂ))‖ = ‖Z‖ := congrArg _ (by ext; simp [mulVec_eq_sum, inner])
   grw [← mul_le_mul_iff_left₀ (one_pos.trans_le o), add_mul, ← norm_self_mul_star,
     norm_le_insert', norm_J₁, e, ← mul_assoc, ← sub_mul, norm_mul_le, ← s, norm_sum_le]
-  simp [↓norm_rankOne, splitGram, middleGram, mul_apply, ← Pi.sub_def, ← Pi.neg_def]
+  simp [↓norm_rankOne, splitGram, middleGram, Matrix.mul_apply, ← Pi.sub_def, ← Pi.neg_def]
   grw [norm_sub_le, norm_sub_le, norm_add_le, h.1, h.1, h', h']
   simp; nlinarith [one_le_mul_of_one_le_of_one_le h1 o]
 

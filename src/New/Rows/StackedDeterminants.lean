@@ -334,7 +334,7 @@ lemma twoSidedSubst_stackedDetProd : twoSidedSubst c g (stackedDetProd e fun τ 
   simp [-prod_mul_distrib, stackedDetProd, stackedDet, ← prod_smul, ← card_univ, smul_prod,
     hom_bind₁, ↓RingHom.map_det]; congr!
   rw [show ∀ M, _ * det M = det (fromBlocks 1 0 0 _ᵀ * (M * _ᵀ.submatrix e e)) by simp [field]]
-  congr 1 with ⟨⟩ <;> simp [mul_apply, mul_sum, ← submatrix_map]; ac_nf)
+  congr 1 with ⟨⟩ <;> simp [Matrix.mul_apply, mul_sum, ← submatrix_map]; ac_nf)
 
 /-- The l-th coordinate of F in the first p columns: the Fock pairing of inFirstCols F with the
 basis polynomial l of weight κ, divided by the hook number; a polynomial in the remaining

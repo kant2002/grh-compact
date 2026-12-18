@@ -80,8 +80,8 @@ lemma card_hom_lattice_eq_card_equivariant (l : ℕ) [NeZero l] [Module.Finite �
   rw [← charpoly_map, (?_ : map _ _ = _), π.charpoly_toMatrix (((Pi.basis fun _ ↦ c).reindex
    (.sigmaEquivProd ..)).map (b.constr _)), ← finrank_maxGenEigenspace_eq, ← natCard_eq_pow_finrank]
   congr! 3 with x; simp [-mem_invariants]; use (fun _ ↦ ⟨1, by ext; simp_all [π,
-    isIntertwiningMap_iff]⟩), (·.rec (·.rec (by bound) (fun _ I _ ↦ (sub_mem_iff_right
-    (invariants _) (self_norm_apply _ · _)).1 ∘ I _) x))
+    isIntertwiningMap_iff]⟩), (·.rec (·.rec (by bound) (fun _ I _ h ↦ (sub_mem_iff_right
+    (invariants _) (self_norm_apply _ · _)).1 (I _ h)) x))
   aesop)
   let γ := basisOfLinearIndependentOfCardEqFinrank' _ i (i.fintype_card_le_finrank.antisymm (by
     simp_all [finrank_linearMap]))

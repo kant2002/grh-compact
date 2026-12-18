@@ -164,7 +164,7 @@ lemma le_genIndex_det_of_fixesNormAtLeast [StablyUnram E] {k x} (s :
   intro g u ⟨A, F, G⟩; choose l H using S'.exists_reduceAboveG_eq
   let Q := @of _ _ (Ô E) (⟨_, ht.isInt_conjTranspose · ·⟩) * (frameImage 1).fromCols
     (frameImage (intGL.map (.id _) ⟨_, k.2⟩).1)
-  obtain rfl : (Q.map (↑))ᴴ = P := by aesop (add simp [mul_apply, star_mul])
+  obtain rfl : (Q.map (↑))ᴴ = P := by aesop (add simp [Matrix.mul_apply, star_mul])
   have p := genIndex_pos u.unit; simp [← ext_iff, ← conjTranspose_submatrix] at z u p ⊢
   erw [submatrix_map, ← (Ô E).subtype.map_det,
     genIndex_eq_card isOpen_Ô isCompact_Ô (by simp) u] at *
@@ -426,7 +426,7 @@ lemma xRows_conjTranspose_mul_eq {R σ} [CommRing R] [StarRing R] {𝔰 : Shape}
   T.G} {n : Matrix 𝔰.BesselIndex σ R} : (isotropicFramePair k)ᴴ * T.splitGram * n = 0 →
   zFormPair T * linkMatrix k * n = 0 → (xRows (T.frameGram k))ᴴ * -n.toRows₁ = (frameMiddle
   k.1.1)ᴴ * T * n.toRows₂.toRows₁ := by simp +contextual [← framePair_last_eq_zFormPair_mul,
-  ← ext_iff, mul_apply, splitGram, frameGram, forall_fin_succ', neg_eq_iff_add_eq_zero]
+  ← ext_iff, Matrix.mul_apply, splitGram, frameGram, forall_fin_succ', neg_eq_iff_add_eq_zero]
 
 
 attribute [-simp] AddSubgroupClass.coe_norm Set.indicator_of_mem Set.indicator_of_notMem

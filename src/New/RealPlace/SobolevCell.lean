@@ -111,7 +111,7 @@ lemma lintegral_gramSection_integral_le {𝔰 : Shape} {I} [Fintype I] {P c : �
       (by simpa [mul_assoc] using (hA' q).mul_const _))) ?_)).2, by
       grw [integral_finsetSum, norm_sum_le, congr(‖$(integral_smul ..)‖).le,
       norm_smul_le, norm_apply_le_l2_opNorm, hA (hx k)]; fun_prop⟩ <;> try fun_prop
-    simp [-sum_sum_type, T, ψ, Finset.smul_sum, smul_smul, sum_prod_type, mul_apply,
+    simp [-sum_sum_type, T, ψ, Finset.smul_sum, smul_smul, sum_prod_type, Matrix.mul_apply,
       Finset.sum_mul, Finset.sum_smul]; congr! 5; field
   · have ⟨χ, mχ, v⟩ := (@isUnimodularHaar_besselHaar₀ 𝔰).out
     simp [← sq, Subgroup.smul_def] at hi v ⊢; grw [setLIntegral_le_lintegral {x | _}]

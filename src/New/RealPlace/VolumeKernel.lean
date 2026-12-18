@@ -27,7 +27,7 @@ lemma tsum_inv_index_pow_le_of_congr [StablyUnram E]
   .ofReal (n a ^ l)⁻¹ ≤ .ofReal ((genIndex c.1 ^ Fintype.card σ) ^ (Fintype.card σ + s)) * x := by
   choose V o u _ q r using fun a ↦ isValuationPair_Ohat.hermite .inr ((Y a * m)ᵀ.fromRows 0)
   have p a j : u a j ∈ colLattice _ (Y a * m) := ⟨_, ((o a).isIntMatrix_inv (.inr j) <| .inl ·), by
-    simp [← r, funext_iff, mul_apply, mulVec_eq_sum]⟩
+    simp [← r, funext_iff, Matrix.mul_apply, mulVec_eq_sum]⟩
   have i a h j := colLattice_le (L := intVectors ..) ((hY a h).mul hm.1).isInt_transpose (p a j)
   obtain ⟨U, hU, rfl⟩ := (isValuationPair_Ohat.exists_firstCols_iff e).2 hm
   grw [tsum_le_of_colouring (fun _ ↦ _ ⊕ᵥ _) (submoduleIndex_smul_ne_zero hc) (fun a h ↦
@@ -228,7 +228,7 @@ lemma exists_kernel_frameVolume_le {y θ} (hθ : besselSize y ≤ θ) {σ j} [Fi
       Dᴴ), show D * Q = 1 by simp [D, C, mul_mul_eq_of_mul_eq hB, mul_inclMatrix pᴴ, *,
     mul_eq_one_comm (a := T), ← show y⁻¹.1.1 * I = Q * T by
     ext a b; simp_rw +zetaDelta [mul_inclMatrix]; apply congr($(frameVector_eq_sum (i b) ι) a).trans
-    rw [mul_apply, sum_of_injective i] <;> simp [frameVector, field,
+    rw [Matrix.mul_apply, sum_of_injective i] <;> simp [frameVector, field,
       i]; grind [frameMatrix_unitriangular, one_apply_ne]]]
   simp [k, J₁_eq]; abel
   convert posSemidef_bessel (norm_inclMatrix_le_one e.2) W

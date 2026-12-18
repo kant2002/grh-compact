@@ -101,9 +101,10 @@ lemma isUnit_WittCFlat_of_not_p_dvd (h : ¬↑p ∣ a) :
 /-- Let k be a domain of characteristic p. Every p-typical Witt vector a in W(k) fixed by the Witt
 vector Frobenius is the image of some c in ℤ_p under the structure map ℤ_p → W(k). -/
 lemma exists_algebraMap_eq_of_frobenius_eq {k} [CommRing k] [IsDomain k] [CharP k p] (a : WittVector
-  p k) (h : frobenius a = a) : ∃ c, algebraMap ℤ_[p] _ c = a := .imp' (equiv p ⟨·⟩) (by aesop)
-  (Classical.skolem.1 ((GaloisField.splits_zmod_X_pow_sub_X p).mem_range_of_isRoot (i := castHom _
-  k) (FiniteField.X_pow_card_sub_X_ne_zero _ out) <| by simpa using congr(coeff $h ·)))
+  p k) (h : frobenius a = a) : ∃ c, algebraMap ℤ_[p] _ c = a := .imp' (equiv p <| .mk p ·)
+  (by aesop) (Classical.skolem.1 ((Polynomial.splits_X_pow_char_sub_X (ZMod p) p)
+  .mem_range_of_isRoot (i := castHom _ k) (Polynomial.X_pow_sub_X_ne_zero
+  (Fact.out : p.Prime).one_lt) <| by simpa using congr(coeff $h ·)))
 
 lemma frobEnd_bijective : Bijective (frobEnd : Ainf → _) :=
   funext frobEnd_eq_frobenius ▸ frobenius_bijective ..
@@ -221,7 +222,8 @@ lemma dvd_of_approx (ha : ¬IsUnit a) (hc : ¬IsUnit c) (hδ : ¬↑p ∣ δ) (h
   grind) hδ)) ⟨{a, c}, by simp⟩).choose_spec (h _).choose_spec))
 
 lemma Ainf.shiftDiff_surjective (h : ¬IsUnit a) : Surjective (shiftDiff Ainf a) := fun b ↦
-  (@exists_map_sub_mul_map_eq p _ _ _ _ ⟨(bijective_frobenius ..).comp_left⟩ ⟨swap (b · |>.1)⟩ 1
+  (@exists_map_sub_mul_map_eq p _ _ _ _ ⟨(bijective_frobenius ..).comp_left⟩
+  (WittVector.mk p (swap (b · |>.1))) 1
   (.pi (evalRingHom _ ·.succ)) (algebraMap _ _ a)
   (isHausdorff_and_shiftDiff_surjective (h ∘ isUnit_iff_isUnit_constantCoeff.2)).2).imp' _
   fun _ e ↦ funext (by simpa using! congr(($e).map <| evalRingHom _ ·))

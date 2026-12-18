@@ -203,7 +203,7 @@ lemma energy_compl_besselS_le [StablyUnram E] i :
         1).1 () () = k.1.1 (𝔰.besselFrame 0) (𝔰.besselFrame 0) := by
       obtain _ := congrFun (e 0) (𝔰.besselFrame 0),
         congrFun₂ (hk ▸ frameImage_termPosition) (𝔰.besselFrame 0) 0
-      simp_all [classCoord_eq_fromBlocks, mul_apply, U.of, mulVec_eq_sum, Fin.sum_univ_succ]
+      simp_all [classCoord_eq_fromBlocks, Matrix.mul_apply, U.of, mulVec_eq_sum, Fin.sum_univ_succ]
     have := S.eq_one_of_reduceAt_eq_one (by simp; omega) _ (mem_Kf.2 fun _ _ ↦
       h3 ▸ k.2.isIntMatrix _ _) fun w ↦ by
       ext; convert hs ▸ reduction_apply_congr 1 i w
@@ -282,7 +282,7 @@ lemma sum_norm_amplitudeSum_le [StablyUnram E] i {x} (hx : IsCentralProj x) : �
     (one_mem _) (UnitaryGroup.map_star ⟨(S.unipotentChar (S.ratToFin u))⁻¹ • kroneckerPi (A ·), by
     erw [mem_unitaryGroup_iff, star_smul, smul_mul_smul, ← kroneckerPi_one, ← funext (A · |>.2.2),
       kroneckerPi_mul, mul_conj', norm_inv, norm_selfDualChar]
-    ext; simp [mul_apply, kroneckerPi]⟩).2)⟩, map_sum]
+    ext; simp [Matrix.mul_apply, kroneckerPi]⟩).2)⟩, map_sum]
   congr! 4; rw [map_smul, ← amplitudeSum_move (by grind [IsStable, S.isStable_besselS]) _
     (S.classUnip _).one_mem.2 _ (h₁ _)] <;> simp [h₀, mul_mem_cancel_right]
   intros; ext; simp [e, besselKernel, mul_assoc, besselFn_ratToInf_mul hu, mulVec_apply_eq_sum,

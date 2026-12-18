@@ -15,7 +15,14 @@ open MulSemiringAction Polynomial PreTilt IsOfFinOrder nonZeroDivisors WittVecto
 
 lemma mk_complex_eq_mk_padicAlgCl {p} [Fact p.Prime] : #ℂ = #(PadicAlgCl p) := mk_complex ▸
   (continuum_le_cardinal_of_module ℚ_[p] _).antisymm ((Algebra.IsAlgebraic.cardinalMk_le_max ℚ_[p]
-  _).trans (by simpa using! mk_quotient_le.trans (@mk_set_le (ℕ → ℚ) _)))
+  _).trans (by
+    have h₁ : #(ℚ_[p]) ≤ #(PadicSeq p) := mk_quotient_le
+    have h₂ : #(PadicSeq p) ≤ #(ℕ → ℚ) := mk_subtype_le _
+    have h₃ : #(ℕ → ℚ) = 𝔠 := by
+      calc
+        #(ℕ → ℚ) = #ℚ ^ #ℕ := by rw [mk_pi, prod_const']
+        _ = 𝔠 := by rw [Cardinal.mkRat, mk_nat, aleph0_power_aleph0]
+    exact max_le (h₁.trans (h₂.trans h₃.le)) aleph0_le_continuum))
 
 variable {p} [ThePrime p]
 

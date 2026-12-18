@@ -72,7 +72,7 @@ lemma AuxPair.levelIndicator_support_and_normSq : let F :=
     ← e.symm.sum_comp,
     prod_pow, apply_ite, ← card_ResField, card_compl, -mem_compl, -mem_piFinset]; ring!
   repeat simp_all [levelIndicator, (O.levelModulus 1).matrix_ext_modulusResidue O.apart.1, e,
-    mem_ite, ← ext_iff, funext_iff, mul_apply, inclMatrix, -elim_inl, -elim_inr]
+    mem_ite, ← ext_iff, funext_iff, Matrix.mul_apply, inclMatrix, -elim_inl, -elim_inr]
 
 /-- The number [K₀ : K′ ∩ K₀] γ² (∏_{w∈Q} Nw)^{tr} / #GL_r(R), with K′ = `AuxPair.levelGroup`, γ =
 ∏_{w∈Q} #GL_r(𝔽_w), R = O_E/MQ. -/

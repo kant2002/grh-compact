@@ -120,7 +120,7 @@ lemma IsSteep.exists_isTwoFactor_besselPairHom {X} [Fintype X] {B} {l : HCParam 
   let V := p.p.1 * C
   have hC : ∀ {a b}, a.elim 0 .pred + b.elim 0 .pred ≤ 2 * 𝔰.ϱ → (Vᴴ * 𝔰.J₁ * V) a b = fromBlocks
       1 0 0 (of fun j k ↦ ite (j + k = 0) 1 (ite (j + k = 2 * 𝔰.ϱ + 2) (-1) 0)) a b := by
-    simp [V, ↓gram_mul, p.gram_eq, ↓mul_apply (N := C), signMatrix, reindex_equiv e, C, H.sign_inl,
+    simp [V, ↓gram_mul, p.gram_eq, ↓Matrix.mul_apply (N := C), signMatrix, reindex_equiv e, C, H.sign_inl,
       H.sign_inr, @eq_comm X]
     intro a b h; linear_combination (norm := skip) c 0 ^ 0 ^ a * c 0 ^ 0 ^ b * congr(ofReal
       $((hc (.X ^ (a + b)) (by simp; norm_cast; lia)).trans (sum_univ_succ _)))
@@ -134,7 +134,7 @@ lemma IsSteep.exists_isTwoFactor_besselPairHom {X} [Fintype X] {B} {l : HCParam 
       𝔰.J₁).submatrix (f ∘ .inl ⊕ᵥ (.inr <| 2 * 𝔰.ϱ + 1 - Fin.val ·)) id * _) (fun a b h ↦ ?_) ▸
       isUnit_one))⟩ ⟨_, inclMatrix_gram_eq_one (by simp)⟩ (ext fun a b ↦ (hC ?_).trans ?_)
     on_goal 3 => erw [Matrix.mul_assoc, diagonal_mul, hC]
-    all_goals revert a b; simp [mul_apply, Y, splitGram, middleGram, f]; grind
+    all_goals revert a b; simp [Matrix.mul_apply, Y, splitGram, middleGram, f]; grind
   use g, pow_succ' b _ ▸ ge_trans (by gcongr) (besselSize_le_of_dual g (by bound) (.toLp 2 <| Vᵀ <|
     .inr ·.succ) (fun k ↦ by ext; simpa [frameVector, Y, ↓mul_inclMatrix] using! (congr((g⁻¹.1.1 *
     $z) _ (.inr k)).symm)) (fun k h ↦ (l2_opNorm_mulVec _ (.toLp 2 _)).trans (le_of_sq_le_sq (by
@@ -158,18 +158,18 @@ lemma IsSteep.exists_isTwoFactor_besselPairHom {X} [Fintype X] {B} {l : HCParam 
   have o : ∀ c x, 𝔰.besselFrame c = .inr x ↔ c = 𝔰.top ∧ .inl (.inr ()) = x := by simp
   rw [← sub_eq_zero, ← besselGraph_trace_mul_sub_eq_zero s (M := D - besselCharMatrix
     (𝔰.middleGram 1)) (by simp [besselCharMatrix, *, splitGram, ↓Sum.forall, ↓fun b
-    j ↦ by simpa [mul_apply, splitGram, d, add_mul] using (congrFun₂ (show 𝔰.J₁ * D =
+    j ↦ by simpa [Matrix.mul_apply, splitGram, d, add_mul] using (congrFun₂ (show 𝔰.J₁ * D =
     Dᴴ * 𝔰.J₁ by simp [D, signMatrix, ← gram_inv_of_gram_eq hq, mul_comm,
     conjTranspose_nonsing_inv, ← mul_assoc (diagonal _)]) (.inl b) j)]; lia)]
   simp [↓trace_besselCharMatrix_mul, simpleRootSum_inv,
     simpleRootSum_eq_zero_of_mem_besselH, -val_toBesselH_apply_coe]
-  simp [trace, mul_apply, diagonal, reindex_equiv τ, *]; ring
+  simp [trace, Matrix.mul_apply, diagonal, reindex_equiv τ, *]; ring
   rw [J, trace_mul_cycle, ← sub_eq_zero,
     ← besselGraph_trace_mul_sub_eq_zero s blockTriangular_one]; simp [trace]; ring
-  have m i x := by simpa [f, C, mul_apply, reindex_equiv e, Y] using congrFun₂ z i (.inl (.inl x))
+  have m i x := by simpa [f, C, Matrix.mul_apply, reindex_equiv e, Y] using congrFun₂ z i (.inl (.inl x))
   erw [mul_assoc, Units.inv_mul_eq_iff_eq_mul]; simp_rw [← Matrix.mul_assoc, mul_inclMatrix]
-  ext i; revert i; simp [mul_apply, m, (eq_add_of_sub_eq hk : k.1 = _), reindex_equiv τ,
-    fun x j ↦ by simpa [mul_apply, m, splitGram, middleGram, signMatrix, diagonal,
+  ext i; revert i; simp [Matrix.mul_apply, m, (eq_add_of_sub_eq hk : k.1 = _), reindex_equiv τ,
+    fun x j ↦ by simpa [Matrix.mul_apply, m, splitGram, middleGram, signMatrix, diagonal,
     H.sign_inl] using congrFun₂ hq (e (.inl x)) j]
 
 open ContinuousLinearMap ENNReal HCParam InnerProductSpace

@@ -91,7 +91,7 @@ lemma BesselSystem.open_cell {𝔰 B f ρ γ y} (X : BesselSystem 𝔰 B f) (hγ
   simp [← sectionMatrix_mul_frameCols, ← Matrix.mul_assoc, Matrix.mul_sub, mul_add,
     ← coe_gramSection hO, realFrameGram_gramSection hO, ← mul_inclMatrix,
     det_eq_one_of_unitriangular (frameMatrix_unitriangular hw)] at this K ⊢; rw [this, K]
-  simp [diagLast, eq_comm, mul_apply, diagonal, inclMatrix, sum_univ_castSucc, sectionCoeff,
+  simp [diagLast, eq_comm, Matrix.mul_apply, diagonal, inclMatrix, sum_univ_castSucc, sectionCoeff,
     ← Pi.add_def, ← sum_fn, ← Matrix.mul_inv_rev]; grw [norm_add₃_le, norm_sum_le, norm_sum_le]
   norm_num [frameVector, PiLp.norm_eq_of_L2, mul_pow, ← sum_mul, forall_fin_succ',
     ← conjTranspose_nonsing_inv, ← mul_assoc, -sum_sum_type] at h b ⊢

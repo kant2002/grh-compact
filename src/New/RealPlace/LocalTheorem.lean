@@ -446,7 +446,7 @@ lemma Gauge.formModulus_sq_le_of_heads {i} (hi : j = i + 1) (h : ξ =
     exact fun _ ⟨⟨τ, t, _, h⟩, a, L⟩ ↦ ⟨τ, by simp; grind, _, a.2, by simpa using h,
       fun _ ⟨⟨_, s, _, e⟩, _⟩ ↦ ⟨1, one_mem _, fun c ↦ Γ.mul_mem_ofSize L (by
       rw [← inv_mem_iff, mem_floorGroup] at s t; simp at s t
-      simpa [mul_apply, s, t] using (h.mul e.inv).sub .one c (eStar ⟨i, hj⟩))⟩⟩),
+      simpa [Matrix.mul_apply, s, t] using (h.mul e.inv).sub .one c (eStar ⟨i, hj⟩))⟩⟩),
     lintegral_upperPairing_sq_le hj, mul_left_comm, mul_right_comm (F.floorWeight ..),
     ENNReal.mul_div_cancel] <;> simp, lintegral_const_mul, Γ.lintegral_mul_invWeight_le (by lia)
     (hp · ·.step) hx i.le_succ (k'.weightedSquareSum_invariant_support x)] <;> try fun_prop
