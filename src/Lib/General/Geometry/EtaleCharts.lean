@@ -30,7 +30,7 @@ is contained in the image of a and open in that image is open in X. -/
 lemma EtaleChart.isOpenSub_of_le_locus {V} (h : V ≤ a.locus) (o : IsOpenSub (V.preimage
   a.locus.ι)) : IsOpenSub V := le_antisymm (a := fieldLocus V.1) (b := V) (fun U x hx ↦
   o.fieldLocus_le U (a := ⟨x, a.isOpenSub.fieldLocus_le U fun K φ hK ↦ h K (hx K φ hK)⟩)
-  fun K φ hK ↦ hx K φ hK) (fun U x hx K φ _ ↦ V.map φ hx) ▸ isOpenSub_fieldLocus fun
+  fun K φ hK ↦ by exact hx K φ hK) (fun U x hx K φ _ ↦ V.map φ hx) ▸ isOpenSub_fieldLocus fun
   A x ↦ ⟨span {f | ∀ B ψ, IsUnit (ψ f) → X.map ψ x ∈ V B}, fun _ φ k ↦ let := k.toField
   by simpa [span_le, not_subset] using
     ⟨fun e ↦ have ⟨f, H, E⟩ := a.isOpenSub.exists_basicOpen φ x k (h _ e)

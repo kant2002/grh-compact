@@ -68,8 +68,9 @@ noncomputable instance : StarRing (Ô E) := starRing ⟨_, star_mem_Ô⟩
 
 @[simp] lemma v_star_apply : v (star x w) = v (x (star w)) := by simp
 
-@[simp] lemma q_star : (star w).q = w.q :=
-  Nat.card_congr (quotientEquiv w.1 (star w).1 starRingAut
+@[simp] lemma q_star : (star w).q = w.q := by
+  rw [FinPlace.q, FinPlace.q, absNorm_of_ne_bot (star w).1.ne_bot, absNorm_of_ne_bot w.1.ne_bot]
+  exact Nat.card_congr (quotientEquiv w.1 (star w).1 starRingAut
     ((comap_symm (I := w.1) starRingAut).trans (map_coe starRingAut w.1).symm)).1.symm
 
 lemma star_idem S : star (idem S : 𝔸f E) = idem (star ⁻¹' S) := by aesop

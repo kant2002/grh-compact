@@ -79,7 +79,7 @@ some open subgroup P ⊇ U has index prime to l, and each g in P has g^(l^k) ∈
 lemma exists_open_sylow : ∃ P : OpenSubgroup G, U.1.1 ≤ P ∧ l.Coprime P.1.index ∧
   ∀ g ∈ P, ∃ k, g ^ l ^ k ∈ U := have P : Sylow l _ := default
   ⟨⟨_, isOpen_mono (le_comap_mk' _ P.1) U.1.2⟩, le_comap_mk' .., by simp [P.not_dvd_index,
-  index_comap, F.1.coprime_iff_not_dvd], (by simpa [Subtype.ext_iff, ← mk_pow] using! P.2 ⟨·, ·⟩)⟩
+  index_comap, F.1.coprime_iff_not_dvd], (by simpa [Subtype.ext_iff, ← mk_pow] using! P.isPGroup ⟨·, ·⟩)⟩
 
 include w in
 /-- Let z be central modulo U. Some normal S in Δ = G/U satisfies: for finite A killed by l,
@@ -146,7 +146,8 @@ lemma IsMultiplicative.eq_one_of_isHigmanProjective :
     let H : Subgroup (G × Perm Λ.ker) := ⟨⟨⟨{p | ∀ y z, (p.2 y).1 - p.2 z = (p.1 : Δ) • (y -
       z)}, by simp_all [-Subtype.forall]⟩, by simp⟩, (by simp [eq_inv_smul_iff, ← · _])⟩
     let s e : G →ₜ* H := .mk (.mk' (fun g ↦ ⟨(g, (act e).toPerm ↑↑g), fun _ _ ↦
-      by (repeat erw [add_sub_add_left_eq_sub]); rfl⟩) (by simp [← toPermHom_apply]))
+      by (repeat erw [add_sub_add_left_eq_sub]); rfl⟩) (by simp [← toPermHom_apply])) (by
+      dsimp; fun_prop)
     have tw e B a : ∀ b, φ (restrictAlong B (s 0)) a = φ (restrictAlong B (s e)) b :=
       devissage_induction (z := 1) (m := 0) l.pow_one
       ((MonoidHom.fst ..).domRestrict H).ker ⊥ (fun g (a : g.1.1 = 1) ↦ ⟨1, by

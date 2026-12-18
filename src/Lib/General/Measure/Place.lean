@@ -231,7 +231,7 @@ lemma isDisintegration_quadricMeasure (hT : Tᴴ = T) :
     (skewMeasure.mono_null (by aesop) skewMeasure.empty).le)
   refine skewMeasure_le_of_sub_mem h.unit ?_
     ((mul_le_mul' (e _) d.le).trans (by simp [← eNorm_pow, mul_pow]))
-  exact fun _ h _ k ↦ Set.mem_image_of_mem _ ⟨((_, _), _, _), ⟨⟨h, k⟩, by simp; ring⟩⟩
+  exact fun _ h _ k ↦ (Set.mem_image _ _ _).2 ⟨((_, _), _, _), ⟨h, k⟩, by simp; ring⟩
   erw [lintegral_lintegral_swap, ← measurePreserving_pair_sumElim.lintegral_comp,
     lintegral_prod_symm, lintegral_congr_of_ae_imp u] <;> try fun_prop
   rintro ⟨_, w⟩ ⟨t, rfl⟩
